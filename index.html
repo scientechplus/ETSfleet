@@ -1,0 +1,3160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>ETS Fleet · Ultimate Pro - Complete Fleet Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/5.1.0/introjs.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/5.1.0/intro.min.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background: #f8fafc;
+            color: #1e293b;
+            font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+        body.dark-mode { background: #0f172a; color: #e2e8f0; }
+        .container { max-width: 1400px; width: 100%; padding: 0 15px; margin: auto; }
+        .card {
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(10px);
+            border: none;
+            border-radius: 28px;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .dark-mode .card { background: rgba(30,41,59,0.9); backdrop-filter: blur(10px); }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 25px 40px -12px rgba(0,0,0,0.2); }
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+            font-weight: 700;
+            padding: 1.2rem 1.8rem;
+            border-radius: 28px 28px 0 0 !important;
+        }
+        .dark-mode .card-header { border-bottom-color: rgba(255,255,255,0.1); }
+        .btn {
+            border-radius: 60px;
+            font-weight: 600;
+            padding: 0.6rem 1.4rem;
+            transition: all 0.2s ease;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .btn-primary { background: linear-gradient(135deg, #2563eb, #1e40af); color: white; }
+        .btn-primary:hover { transform: scale(1.02); box-shadow: 0 8px 20px rgba(37,99,235,0.3); }
+        .btn-secondary { background: #64748b; color: white; }
+        .btn-outline-primary {
+            border: 2px solid #2563eb;
+            background: transparent;
+            color: #2563eb;
+        }
+        .btn-outline-primary:hover { background: #2563eb; color: white; transform: scale(1.02); }
+        .badge-vehicle {
+            background: #e2e8f0;
+            color: #1e293b;
+            font-weight: 600;
+            padding: 5px 14px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .badge-vehicle:hover { background: #cbd5e1; transform: scale(1.02); }
+        .dark-mode .badge-vehicle { background: #334155; color: #f1f5f9; }
+        .vendor-tag {
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            color: #1e3a8a;
+            padding: 5px 16px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            display: inline-block;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        .dark-mode .vendor-tag { background: #1e3a8a; color: #dbeafe; }
+        .vendor-logo { width: 32px; height: 32px; object-fit: cover; border-radius: 50%; margin-right: 10px; vertical-align: middle; }
+        .profile-photo { width: 100px; height: 100px; object-fit: cover; border-radius: 50%; margin-bottom: 15px; border: 3px solid #2563eb; }
+        .search-box { border-radius: 60px; border: 1px solid #cbd5e1; padding-left: 20px; background: white; }
+        .dark-mode .search-box { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+        .list-group-item { background: transparent; border-bottom: 1px solid #e2e8f0; padding: 12px 16px; }
+        .dark-mode .list-group-item { border-bottom-color: #334155; }
+        .delete-icon, .edit-icon { opacity: 0.7; cursor: pointer; margin: 0 6px; transition: 0.2s; }
+        .delete-icon:hover, .edit-icon:hover { opacity: 1; transform: scale(1.1); }
+        .delete-icon { color: #ef4444; }
+        .edit-icon { color: #3b82f6; }
+        .modal-content { border-radius: 32px; background: rgba(255,255,255,0.98); backdrop-filter: blur(10px); }
+        .dark-mode .modal-content { background: rgba(30,41,59,0.98); color: #f1f5f9; }
+        .chart-container { position: relative; height: 260px; width: 100%; margin-bottom: 20px; }
+        .site-attendance-card {
+            background: rgba(248,250,252,0.8);
+            backdrop-filter: blur(5px);
+            border-radius: 28px;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            border-left: 6px solid #2563eb;
+        }
+        .dark-mode .site-attendance-card { background: rgba(15,23,42,0.8); }
+        .absent-section {
+            background: rgba(254,226,226,0.8);
+            backdrop-filter: blur(5px);
+            border-radius: 28px;
+            padding: 1.2rem;
+            margin-top: 2rem;
+            border-left: 6px solid #ef4444;
+        }
+        .dark-mode .absent-section { background: rgba(45,26,26,0.8); }
+        .present-badge { background: #10b981; color: white; padding: 3px 14px; border-radius: 60px; font-size: 0.8rem; font-weight: 500; }
+        .absent-badge { background: #ef4444; color: white; padding: 3px 14px; border-radius: 60px; font-size: 0.8rem; font-weight: 500; }
+        .trip-count-badge { background: #d9f99d; color: #3f6212; padding: 3px 12px; border-radius: 60px; font-weight: 600; }
+        .dark-mode .trip-count-badge { background: #365314; color: #bef264; }
+        .refresh-btn {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            color: #64748b;
+        }
+        .refresh-btn:active { transform: rotate(360deg); }
+        .dark-mode-toggle {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            margin-left: 12px;
+            color: #64748b;
+            transition: 0.2s;
+        }
+        .dark-mode-toggle:hover { color: #fbbf24; transform: scale(1.05); }
+        .hidden { display: none; }
+        .skeleton {
+            background: #e2e8f0;
+            border-radius: 12px;
+            height: 20px;
+            margin: 12px 0;
+            animation: pulse 1.5s infinite;
+        }
+        .dark-mode .skeleton { background: #334155; }
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+        #loginOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center;
+            z-index: 9999; backdrop-filter: blur(8px);
+        }
+        .login-card { max-width: 420px; width: 90%; padding: 2rem; border-radius: 40px; background: white; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+        .dark-mode .login-card { background: #1e293b; }
+        .loading-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center;
+            z-index: 10000; backdrop-filter: blur(4px);
+        }
+        .loading-spinner { width: 55px; height: 55px; border: 6px solid #f3f3f3; border-top: 6px solid #2563eb; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .user-header-info {
+            background: rgba(241,245,249,0.8);
+            backdrop-filter: blur(4px);
+            padding: 6px 18px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .dark-mode .user-header-info { background: #334155; }
+        .login-history-item { font-size: 0.8rem; padding: 4px 12px; background: #e2e8f0; border-radius: 60px; display: inline-block; margin: 4px; }
+        .dark-mode .login-history-item { background: #334155; }
+        .robot-icon { font-size: 1.3rem; margin-right: 8px; vertical-align: middle; color: #2563eb; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-3px); } }
+        .batch-textarea { border-radius: 24px; border: 1px solid #cbd5e1; padding: 12px; font-family: monospace; background: #f9fafb; line-height: 1.5; }
+        .dark-mode .batch-textarea { background: #0f172a; border-color: #334155; }
+        .btn-robot { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; border-radius: 60px; padding: 8px 20px; transition: 0.2s; }
+        .btn-robot:hover { transform: scale(1.02); box-shadow: 0 8px 20px rgba(37,99,235,0.4); }
+        .car-animation {
+            position: relative;
+            width: 100%;
+            height: 120px;
+            overflow: hidden;
+            background: linear-gradient(90deg, #7dd3fc, #bae6fd);
+            border-radius: 60px;
+            margin: 10px 0 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .car {
+            position: absolute;
+            bottom: 10px;
+            font-size: 3rem;
+            animation: drift 6s ease-in-out infinite;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .car .boy { font-size: 2rem; animation: wave 1s infinite alternate; }
+        .car .bye {
+            font-size: 1.5rem;
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            padding: 2px 8px;
+            margin-left: 10px;
+            animation: pop 0.5s infinite alternate;
+            color: #0f172a;
+        }
+        @keyframes drift {
+            0% { left: -10%; transform: translateY(0) rotate(0deg); }
+            20% { transform: translateY(-5px) rotate(1deg); }
+            40% { transform: translateY(5px) rotate(-1deg); }
+            60% { transform: translateY(-3px) rotate(0.5deg); }
+            80% { transform: translateY(3px) rotate(-0.5deg); }
+            100% { left: 110%; transform: translateY(0) rotate(0deg); }
+        }
+        @keyframes wave { 0% { transform: rotate(0deg); } 100% { transform: rotate(20deg); } }
+        @keyframes pop { 0% { transform: scale(1); } 100% { transform: scale(1.1); } }
+        .festival-banner {
+            background: linear-gradient(135deg, #f97316, #eab308);
+            color: white;
+            padding: 10px;
+            border-radius: 50px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        .dashboard-trip-list { max-height: 400px; overflow-y: auto; margin-top: 20px; border: 1px solid #e2e8f0; border-radius: 16px; }
+        .dark-mode .dashboard-trip-list { border-color: #334155; }
+        .timer-red { color: #dc2626; font-weight: 600; }
+        .timer-yellow { color: #eab308; font-weight: 600; }
+        .timer-green { color: #10b981; font-weight: 600; }
+        .attendance-row { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; gap: 10px; }
+        .cab-info { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .time-site-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .bulk-actions { background: #f1f5f9; padding: 15px; border-radius: 16px; }
+        .dark-mode .bulk-actions { background: #1e293b; }
+        .tracker-shift-group { margin-bottom: 1rem; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; }
+        .tracker-shift-header { background: #f1f5f9; padding: 0.75rem 1.5rem; font-weight: 600; }
+        .dark-mode .tracker-shift-header { background: #1e293b; }
+        .tracker-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1.5rem; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; gap: 10px; }
+        .tracker-timer { font-family: monospace; font-size: 1.2rem; font-weight: 600; min-width: 130px; }
+        .notification-item { background: rgba(255,255,255,0.6); border-left: 4px solid #f97316; margin-bottom: 0.5rem; padding: 0.75rem 1rem; border-radius: 12px; }
+        .dark-mode .notification-item { background: rgba(30,41,59,0.6); }
+        .missing-cab-warning { background: #fee2e2; border-left: 4px solid #ef4444; padding: 10px; margin: 10px 0; border-radius: 8px; }
+        .dark-mode .missing-cab-warning { background: #450a0a; }
+        @media (max-width: 768px) { 
+            .attendance-row { flex-direction: column; align-items: flex-start; } 
+            .time-site-controls { width: 100%; }
+            .nav-tabs { flex-wrap: nowrap; overflow-x: auto; }
+        }
+        .profile-badge-complete { background: #10b981; color: white; padding: 2px 8px; border-radius: 20px; font-size: 0.7rem; }
+        .profile-badge-pending { background: #f59e0b; color: white; padding: 2px 8px; border-radius: 20px; font-size: 0.7rem; }
+        .username-clickable { cursor: pointer; text-decoration: underline; color: #2563eb; }
+        .toast-notification {
+            position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div id="loginOverlay">
+        <div class="modal-content login-card">
+            <div class="modal-header text-center border-0"><h5 class="modal-title w-100"><i class="fas fa-rocket me-2"></i>ETS Fleet Login</h5></div>
+            <div class="modal-body">
+                <div class="mb-3"><label class="form-label">Username</label><input type="text" class="form-control" id="loginUsername" placeholder="Enter username" autocomplete="username"></div>
+                <div class="mb-3"><label class="form-label">Password</label><input type="password" class="form-control" id="loginPassword" placeholder="Enter password" autocomplete="current-password"></div>
+                <div class="text-danger mb-3" id="loginError" style="display:none"></div>
+                <button class="btn btn-primary w-100" onclick="window.attemptLogin()">Login</button>
+                <div class="mt-3 text-center small text-muted">Demo: admin / admin123</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="profileSetupModal" class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Complete Your Profile</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                <div class="modal-body">
+                    <div class="profile-form-container">
+                        <div class="text-center mb-3">
+                            <img id="profileSetupPhoto" src="https://ui-avatars.com/api/?background=2563eb&color=fff&rounded=true&size=100" class="profile-photo" style="width:100px;height:100px;border-radius:50%;">
+                            <input type="file" id="profileSetupPhotoInput" accept="image/*" class="form-control mt-2" style="width:200px;margin:0 auto;">
+                        </div>
+                        <div class="mb-3"><label class="form-label">Full Name <span class="text-danger">*</span></label><input type="text" class="form-control" id="profileFullName" placeholder="Enter your full name" required></div>
+                        <div class="mb-3"><label class="form-label">Mobile Number <span class="text-danger">*</span></label><input type="tel" class="form-control" id="profileMobile" placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" required></div>
+                        <div class="mb-3"><label class="form-label">Purpose of Use <span class="text-danger">*</span></label><textarea class="form-control" id="profilePurpose" rows="2" placeholder="e.g., Fleet management, attendance tracking" required></textarea></div>
+                        <div class="mb-3"><label class="form-label">How did you hear about this web app?</label><input type="text" class="form-control" id="profileReferral" placeholder="e.g., Colleague, Internet, Friend"></div>
+                    </div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-primary" id="saveProfileBtn">Save Profile</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="appContainer" class="hidden">
+        <div class="container py-4">
+            <div class="car-animation"><div class="car"><span class="boy">👦</span><span>🚗</span><span class="bye">Bye! Bye!</span></div></div>
+            <div class="d-flex align-items-center justify-content-between gap-3 mb-4 flex-wrap">
+                <div class="d-flex align-items-center gap-3"><h1 class="display-7 fw-bold" style="background: linear-gradient(135deg, #2563eb, #1e40af); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">🌙 ETS Fleet</h1><span class="badge bg-dark px-4 py-2 rounded-pill"><i class="far fa-clock me-2"></i>8:30 PM – 7:30 AM</span></div>
+                <div class="d-flex align-items-center gap-2"><div id="userInfoDisplay" class="user-header-info"></div><button class="dark-mode-toggle" onclick="window.toggleDarkMode()" data-bs-toggle="tooltip" title="Toggle dark mode"><i class="fas fa-moon"></i></button><button class="refresh-btn" onclick="window.universalRefresh()" data-bs-toggle="tooltip" title="Refresh all data"><i class="fas fa-sync-alt"></i></button><button class="btn btn-sm btn-outline-primary" onclick="window.startTour()" data-bs-toggle="tooltip" title="Start interactive tour"><i class="fas fa-map-signs"></i> Tour</button><button class="btn btn-sm btn-outline-danger" onclick="window.logout()" data-bs-toggle="tooltip" title="Logout"><i class="fas fa-sign-out-alt"></i> Logout</button></div>
+            </div>
+            <div id="festivalBanner" class="festival-banner hidden"></div>
+
+            <ul class="nav nav-tabs mb-4 flex-wrap" id="myTab" role="tablist">
+                <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#vendorsVehicles"><i class="fas fa-building me-2"></i>Vendors</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tripEntry"><i class="fas fa-pen me-2"></i>Trips</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#dashboardPanel"><i class="fas fa-chart-bar me-2"></i>Dashboard</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tripGroupsPanel"><i class="fas fa-list-ol me-2"></i>Trip Groups</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#dailyPanel"><i class="fas fa-calendar-day me-2"></i>Daily</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#attendancePanel"><i class="fas fa-check-circle me-2"></i>Presence</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#attendanceHistoryPanel"><i class="fas fa-history me-2"></i>History</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#shiftSummaryPanel"><i class="fas fa-clock me-2"></i>Shift</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#cabTrackerPanel"><i class="fas fa-truck-moving me-2"></i>Cab Tracker</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#notificationsPanel"><i class="fas fa-bell me-2"></i>Notifications</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#sitesPanel"><i class="fas fa-globe me-2"></i>Sites</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#predictivePanel"><i class="fas fa-chart-line me-2"></i>Predict</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#modelsPanel"><i class="fas fa-car me-2"></i>Models</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#rolesPanel"><i class="fas fa-tags me-2"></i>Roles</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#profilePanel"><i class="fas fa-user-circle me-2"></i>Profile</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#insightsPanel"><i class="fas fa-chart-line me-2"></i>Insights</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#settingsPanel"><i class="fas fa-cog me-2"></i>Settings</button></li>
+                <li class="nav-item" id="usersTab"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#usersPanel"><i class="fas fa-users me-2"></i>Users</button></li>
+                <li class="nav-item" id="loginHistoryTab"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#loginHistoryPanel"><i class="fas fa-history me-2"></i>Login History</button></li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="vendorsVehicles"><div class="row g-4"><div class="col-md-5"><div class="card"><div class="card-header d-flex justify-content-between"><span><i class="fas fa-building me-2"></i>Vendors</span><button class="btn btn-sm btn-primary" id="addVendorBtn" data-bs-toggle="modal" data-bs-target="#vendorModal"><i class="fas fa-plus me-1"></i>Add</button></div><div class="card-body" id="vendorListContainer"></div></div></div><div class="col-md-7"><div class="card"><div class="card-header d-flex justify-content-between"><span><i class="fas fa-truck me-2"></i>Vehicles</span><div><input type="text" class="form-control form-control-sm search-box" id="vehicleSearchInput" placeholder="🔍 search cab" style="width:180px"><button class="btn btn-sm btn-primary ms-2" id="addVehicleBtn" data-bs-toggle="modal" data-bs-target="#vehicleModal"><i class="fas fa-plus"></i> Add</button></div></div><div class="card-body" id="vehicleListContainer"></div></div></div></div></div>
+                <div class="tab-pane fade" id="tripEntry"><div class="card"><div class="card-header"><i class="fas fa-magic me-2"></i>Log trip batch</div><div class="card-body"><div class="mb-3"><label><i class="fas fa-robot robot-icon"></i> Auto‑parse (vertical format)</label><textarea id="batchText" class="form-control batch-textarea" rows="6" placeholder="Example:&#10;25-03-2026&#10;8:30 IN&#10;Magnus&#10;0559-asalfa&#10;2376-mira rd"></textarea><button class="btn btn-robot mt-2" onclick="window.parseBatch()"><i class="fas fa-robot me-2"></i> Parse & Add Trips</button><div id="missingCabsWarning" class="missing-cab-warning hidden"></div></div><hr><form id="tripBatchForm" onsubmit="window.saveTripBatch(event)"><div class="row g-3 align-items-end"><div class="col-md-2"><label>Shift date</label><input type="text" class="form-control auto-date" id="shiftDate" placeholder="DD/MM/YYYY" required></div><div class="col-md-2"><label>Direction</label><select class="form-select" id="direction" required><option value="Login">Login</option><option value="Logout">Logout</option></select></div><div class="col-md-2"><label>Time</label><input type="text" class="form-control" id="tripTime" placeholder="20:30" required></div><div class="col-md-3"><label>Site</label><select class="form-select" id="commonLocation" required><option value="">Select site</option></select></div><div class="col-md-3"><button type="button" class="btn btn-outline-secondary" onclick="window.addTripRow()"><i class="fas fa-plus"></i> Add row</button></div></div><div id="tripRowsContainer" class="mt-4"><div class="trip-batch-row row g-2 align-items-center" id="row0"><div class="col-md-5"><input type="text" class="form-control" list="vehicleNumbers" placeholder="Cab number" id="veh0" required></div><div class="col-md-5"><input type="text" class="form-control" list="locationSuggestions" placeholder="Other location" id="loc0" required></div><div class="col-md-2"><i class="fas fa-trash-alt delete-icon" onclick="window.removeTripRow(this)"></i></div></div></div><datalist id="vehicleNumbers"></datalist><datalist id="locationSuggestions"></datalist><div class="mt-4"><button type="submit" class="btn btn-primary px-5">Save batch</button></div></form></div></div></div>
+                <div class="tab-pane fade" id="dashboardPanel"><div class="card"><div class="card-header d-flex flex-wrap gap-3 align-items-center"><span><i class="fas fa-chart-bar me-2"></i>Trip analysis</span><div class="ms-auto d-flex gap-2 flex-wrap"><input type="text" class="form-control form-control-sm auto-date" id="filterDateFrom" placeholder="from DD/MM/YYYY" style="width:130px;"><input type="text" class="form-control form-control-sm auto-date" id="filterDateTo" placeholder="to DD/MM/YYYY" style="width:130px;"><input type="text" class="form-control form-control-sm" id="filterCabDashboard" placeholder="cab number" style="width:130px;"><button class="btn btn-sm btn-primary" onclick="window.renderDashboard()"><i class="fas fa-search"></i></button><button class="btn btn-sm btn-secondary" onclick="window.clearFilters()"><i class="fas fa-times"></i></button><button class="btn btn-sm btn-success" onclick="window.exportChart()"><i class="fas fa-download"></i> Chart</button></div></div><div class="card-body" id="dashboardContent"></div><div class="p-3 mt-2"><h6><i class="fas fa-map-marker-alt me-2"></i>Search by Drop Location</h6><div class="d-flex flex-wrap gap-2"><input type="text" class="form-control" id="searchLocation" placeholder="Location" style="width:150px;"><input type="text" class="form-control auto-date" id="searchDate" placeholder="DD/MM/YYYY" style="width:120px;"><select class="form-select" id="searchDirection" style="width:120px;"><option value="all">All</option><option value="Login">Login</option><option value="Logout">Logout</option></select><select class="form-select" id="searchSite" style="width:120px;"><option value="all">All Sites</option></select><button class="btn btn-primary" onclick="window.performLocationSearch()">Search</button></div><div id="locationSearchResults" class="mt-3"></div></div></div></div>
+                <div class="tab-pane fade" id="tripGroupsPanel"><div class="card"><div class="card-header d-flex flex-wrap gap-3 align-items-center"><span><i class="fas fa-list-ol me-2"></i>Trip Groups</span><div class="ms-auto d-flex gap-2 flex-wrap"><input type="text" class="form-control form-control-sm auto-date" id="groupDateFrom" placeholder="From" style="width:100px;"><input type="text" class="form-control form-control-sm auto-date" id="groupDateTo" placeholder="To" style="width:100px;"><button class="btn btn-sm btn-primary" onclick="window.renderTripGroups()">Load</button><div style="width:120px;"><input type="number" class="form-control form-control-sm" id="customTripCount" placeholder="Custom count"><button class="btn btn-sm btn-outline-secondary mt-1 w-100" onclick="window.filterCustomTripGroup()">Go</button></div></div></div><div class="card-body"><div class="row mb-3 g-2"><div class="col-md-3"><input type="text" class="form-control auto-date" id="siteGroupDate" placeholder="Attendance Date"></div><div class="col-md-3"><select class="form-select" id="siteGroupSelect"><option value="">All Sites</option></select></div><div class="col-md-3"><select class="form-select" id="vendorGroupSelect"><option value="">All Vendors</option></select></div><div class="col-md-3"><button class="btn btn-primary w-100" onclick="window.renderSiteTripGroups()">Apply Filters</button></div></div><div id="tripGroupsContent"></div></div></div></div>
+                <div class="tab-pane fade" id="dailyPanel"><div class="card"><div class="card-header">Daily Summary</div><div class="card-body"><div class="row mb-3"><div class="col-md-4"><input type="text" id="dailyDate" class="form-control auto-date" placeholder="DD/MM/YYYY"><button class="btn btn-primary mt-2" onclick="window.loadDailySummary()">Show</button></div></div><div id="dailySummaryContent"></div></div></div></div>
+                <div class="tab-pane fade" id="attendancePanel"><div class="card"><div class="card-header d-flex justify-content-between align-items-center flex-wrap"><span><i class="fas fa-check-circle me-2"></i>Cab Presence</span><div><button class="btn btn-sm btn-outline-primary me-2" onclick="document.getElementById('photoInput').click()"><i class="fas fa-camera"></i> Scan</button><input type="file" id="photoInput" accept="image/*" style="display:none;"></div></div><div class="card-body"><div class="row mb-3"><div class="col-md-6"><div class="d-flex gap-2"><input type="text" class="form-control auto-date" id="attendanceDate" placeholder="DD/MM/YYYY"><button class="btn btn-primary" onclick="window.loadAttendance()">Load</button><button class="btn btn-success" onclick="window.saveAttendance()">Save</button></div></div><div class="col-md-6"><input type="text" class="form-control" id="attendanceSearch" placeholder="🔍 Search cabs..." onkeyup="window.filterAttendance()"></div></div><div id="attendanceContent"></div></div></div></div>
+                <div class="tab-pane fade" id="attendanceHistoryPanel"><div class="card"><div class="card-header">Attendance History</div><div class="card-body"><div class="row mb-3"><div class="col-md-4"><div class="d-flex gap-2"><input type="text" id="historyDateFilter" class="form-control auto-date" placeholder="DD/MM/YYYY"><button class="btn btn-primary" onclick="window.loadAttendanceHistory()">Search</button></div></div><div class="col-md-4"><span><span class="present-badge">Present</span> <span id="presentCount">0</span> | <span class="absent-badge">Absent</span> <span id="absentCount">0</span></span></div></div><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Date</th><th>Time</th><th>Cab</th><th>Vendor</th><th>Site</th><th>Status</th><th>Actions</th></tr></thead><tbody id="attendanceHistoryContent"></tbody></table></div></div></div></div>
+                <div class="tab-pane fade" id="shiftSummaryPanel"><div class="card"><div class="card-header">Shift Summary</div><div class="card-body"><div class="row mb-3 g-2"><div class="col-md-3"><input type="text" id="shiftDateFilter" class="form-control auto-date" placeholder="DD/MM/YYYY"></div><div class="col-md-3"><input type="text" id="shiftTimeFilter" class="form-control" placeholder="HH:MM"></div><div class="col-md-3"><select id="shiftDirectionFilter" class="form-select"><option value="Both">Both</option><option value="Login">Login</option><option value="Logout">Logout</option></select></div><div class="col-md-3"><select id="shiftSiteFilter" class="form-select"><option value="all">All Sites</option></select></div></div><button class="btn btn-primary" onclick="window.loadShiftSummary()">Show</button><div id="shiftSummaryContent" class="mt-4"></div></div></div></div>
+                <div class="tab-pane fade" id="cabTrackerPanel"><div class="card"><div class="card-header d-flex justify-content-between"><span><i class="fas fa-truck-moving me-2"></i>Live Cab Tracking</span><button class="btn btn-sm btn-outline-secondary" onclick="window.refreshTracker()"><i class="fas fa-sync-alt"></i> Refresh</button></div><div class="card-body" id="trackerContent"><div class="text-center text-muted py-4">No active cabs to track.</div></div></div></div>
+                <div class="tab-pane fade" id="notificationsPanel"><div class="card"><div class="card-header d-flex justify-content-between"><span><i class="fas fa-bell me-2"></i>Notifications</span><button class="btn btn-sm btn-outline-danger" onclick="window.clearAllNotifications()">Clear All</button></div><div class="card-body" id="notificationsList"><div class="text-center text-muted py-4">No notifications yet.</div></div></div></div>
+                <div class="tab-pane fade" id="sitesPanel"><div class="card"><div class="card-header d-flex justify-content-between"><span>Sites</span><button class="btn btn-sm btn-primary" onclick="window.addNewSite()">Add Site</button></div><div class="card-body"><div class="table-responsive"><table class="table"><thead>资<th>Site</th><th>Assigned Vendors</th><th>Geofence</th><th>Actions</th></thead><tbody id="siteListContainer"></tbody></table></div></div></div></div>
+                <div class="tab-pane fade" id="predictivePanel"><div class="card"><div class="card-header">Destination Analysis</div><div class="card-body"><div class="row mb-3"><div class="col-md-4"><select id="predictiveCabSelect" class="form-select" onchange="window.loadPredictiveChart()"><option value="">Select Cab</option></select></div><div class="col-md-8"><div class="d-flex gap-2 flex-wrap"><select id="predictiveRangeSelect" class="form-select w-auto" onchange="window.toggleCustomDates()"><option value="week">This Week</option><option value="month">This Month</option><option value="12months">Last 12 Months</option><option value="custom">Custom</option></select><input type="text" id="predictiveStartDate" class="form-control auto-date" placeholder="Start" disabled style="width:110px;"><input type="text" id="predictiveEndDate" class="form-control auto-date" placeholder="End" disabled style="width:110px;"><button class="btn btn-primary" onclick="window.loadPredictiveChart()">Apply</button></div></div></div><div class="chart-container"><canvas id="destChart" height="200"></canvas></div><div id="predictiveStats"></div><div id="predictiveDetailed"></div></div></div></div>
+                <div class="tab-pane fade" id="modelsPanel"><div class="card"><div class="card-header d-flex justify-content-between"><span>Cab Models</span><button class="btn btn-sm btn-primary" onclick="window.showAddModelModal()">Add Model</button></div><div class="card-body"><div class="table-responsive"><table class="table"><thead><tr><th>Model</th><th>Actions</th></tr></thead><tbody id="modelListContainer"></tbody></table></div></div></div></div>
+                <div class="tab-pane fade" id="rolesPanel"><div class="card"><div class="card-header d-flex justify-content-between"><span>Roles & Permissions</span><button class="btn btn-sm btn-primary" onclick="window.showAddRoleModal()">Add Role</button></div><div class="card-body"><div class="alert alert-info mb-3"><i class="fas fa-info-circle"></i> <strong>Role Descriptions:</strong><br>- <strong>owner</strong>: Full access<br>- <strong>admin</strong>: Full access except user/role management<br>- <strong>vendor_manager</strong>: Manage vendors, vehicles, trips, attendance<br>- <strong>site_incharge</strong>: View all, add trips, mark attendance<br>- <strong>supervisor</strong>: View all, add trips, mark attendance<br>- <strong>vendor</strong>: Only assigned vendor data</div><div class="table-responsive"><table class="table"><thead><tr><th>Role Name</th><th>Permissions</th><th>Actions</th></tr></thead><tbody id="roleListContainer"></tbody></table></div></div></div></div>
+                <div class="tab-pane fade" id="profilePanel"><div class="card"><div class="card-header d-flex justify-content-between"><span>My Profile</span><button class="btn btn-sm btn-primary" onclick="window.editProfile()"><i class="fas fa-edit"></i> Edit Profile</button></div><div class="card-body" id="profileDetailsContainer"></div></div></div>
+                <div class="tab-pane fade" id="insightsPanel"><div class="card"><div class="card-header">System Insights</div><div class="card-body" id="insightsContent"></div></div></div>
+                <div class="tab-pane fade" id="settingsPanel"><div class="card"><div class="card-header">Settings</div><div class="card-body" id="settingsContent"></div></div></div>
+                <div class="tab-pane fade" id="usersPanel"><div class="card"><div class="card-header d-flex justify-content-between"><span><i class="fas fa-users"></i> User Management</span><button class="btn btn-sm btn-primary" onclick="window.showCreateUserModal()">+ Create User</button></div><div class="card-body"><div class="table-responsive"><table class="table table-hover"><thead><tr><th>Username</th><th>Role</th><th>Vendor</th><th>Profile</th><th>Permissions</th><th>Actions</th></tr></thead><tbody id="userList"></tbody></table></div></div></div></div>
+                <div class="tab-pane fade" id="loginHistoryPanel"><div class="card"><div class="card-header">Login History</div><div class="card-body" id="loginHistoryList"></div></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal fade" id="vendorModal"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5>Add Vendor</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="text" id="vendorNameInput" class="form-control mb-2" placeholder="Vendor name"><input type="file" id="vendorLogoInput" class="form-control" accept="image/*"></div><div class="modal-footer"><button class="btn btn-primary" onclick="window.addVendor()">Add</button></div></div></div></div>
+    <div class="modal fade" id="editVendorModal"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5>Edit Vendor</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="editVendorId"><input type="text" id="editVendorName" class="form-control mb-2"><input type="file" id="editVendorLogo" class="form-control" accept="image/*"><div id="editVendorPreview"></div></div><div class="modal-footer"><button class="btn btn-primary" onclick="window.updateVendor()">Update</button></div></div></div></div>
+    <div class="modal fade" id="vehicleModal"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5>Add Vehicle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><select id="vehicleVendorSelect" class="form-select mb-2"></select><input type="text" id="vehicleNumberInput" class="form-control mb-2" placeholder="Vehicle number"><select id="vehicleModelSelect" class="form-select mb-2"></select><input type="text" id="vehicleHomeInput" class="form-control mb-2" placeholder="Home location"><select id="vehiclePackageSelect" class="form-select mb-2"><option value="Per Trip">Per Trip</option><option value="Monthly">Monthly</option></select><input type="text" id="vehicleDriverName" class="form-control mb-2" placeholder="Driver name"><input type="tel" id="vehicleDriverMobile" class="form-control" placeholder="Driver mobile"></div><div class="modal-footer"><button class="btn btn-primary" onclick="window.addVehicle()">Add</button></div></div></div></div>
+    <div class="modal fade" id="editVehicleModal"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5>Edit Vehicle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="editVehicleId"><select id="editVehicleVendorSelect" class="form-select mb-2"></select><input type="text" id="editVehicleNumber" class="form-control mb-2"><select id="editVehicleModelSelect" class="form-select mb-2"></select><input type="text" id="editVehicleHome" class="form-control mb-2"><select id="editVehiclePackage" class="form-select mb-2"><option value="Per Trip">Per Trip</option><option value="Monthly">Monthly</option></select><input type="text" id="editVehicleDriverName" class="form-control mb-2"><input type="tel" id="editVehicleDriverMobile" class="form-control"></div><div class="modal-footer"><button class="btn btn-primary" onclick="window.updateVehicle()">Update</button></div></div></div></div>
+    <div class="modal fade" id="createUserModal"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5>Create User</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="text" id="newUsername" class="form-control mb-2" placeholder="Username"><input type="password" id="newUserPassword" class="form-control mb-2" placeholder="Password"><select id="newUserRole" class="form-select mb-2"></select><div id="vendorSelectContainer"><select id="newUserVendor" class="form-select"></select></div><div id="permissionsSelectContainer" class="mt-2"><label>Custom Permissions (optional):</label><select id="newUserPermissions" class="form-select" multiple size="5"></select><small class="text-muted">Hold Ctrl/Cmd to select multiple. Leave empty to use role defaults.</small></div></div><div class="modal-footer"><button class="btn btn-primary" onclick="window.createUser()">Create</button></div></div></div></div>
+    <div class="modal fade" id="editProfileModal"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5>Edit Profile</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="text-center mb-3"><img id="editProfilePhoto" src="" class="profile-photo" style="width:100px;height:100px;border-radius:50%;"><input type="file" id="editProfilePhotoInput" accept="image/*" class="form-control mt-2"></div><input type="text" id="editProfileFullName" class="form-control mb-2" placeholder="Full Name"><input type="tel" id="editProfileMobile" class="form-control mb-2" placeholder="Mobile Number"><textarea id="editProfilePurpose" class="form-control mb-2" rows="2" placeholder="Purpose of Use"></textarea><input type="text" id="editProfileReferral" class="form-control mb-2" placeholder="How did you hear about us?"></div><div class="modal-footer"><button class="btn btn-primary" onclick="window.saveProfileEdit()">Save Changes</button></div></div></div></div>
+    <div class="modal fade" id="addModelModal"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5>Add Model</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="text" id="modelNameInput" class="form-control"></div><div class="modal-footer"><button class="btn btn-primary" onclick="window.addModel()">Add</button></div></div></div></div>
+    <div class="modal fade" id="addRoleModal"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header"><h5>Add / Edit Role</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="editRoleId"><input type="text" id="roleName" class="form-control mb-3" placeholder="Role name"><div id="permissionsChecklist" class="border p-3 rounded"></div></div><div class="modal-footer"><button class="btn btn-primary" onclick="window.saveRole()">Save</button></div></div></div></div>
+    <div class="modal fade" id="cabTripDetailModal"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header"><h5 id="cabTripDetailTitle"></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="cabTripDetailBody"></div><div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Close</button></div></div></div></div>
+    <div class="modal fade" id="editSiteVendorsModal"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5>Assign Vendors to Site</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="editSiteName"><div><label>Site: <span id="editSiteDisplay"></span></label></div><select id="editSiteVendorsSelect" class="form-select" multiple size="5"></select><small>Hold Ctrl/Cmd to select multiple</small></div><div class="modal-footer"><button class="btn btn-primary" onclick="window.saveSiteVendors()">Save</button></div></div></div></div>
+    <div class="modal fade" id="userProfileModal"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header"><h5>User Profile Details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="userProfileModalBody"></div><div class="modal-footer"><button class="btn btn-warning" onclick="window.resetUserPassword()">Reset Password</button><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div></div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ==================== GLOBAL STATE ====================
+        let vendors = [], vehicles = [], tripEvents = [], attendance = {}, siteList = [], carModels = [], loginHistory = [], currentUser = null, roles = [];
+        let shiftChart = null, destChart = null, selectedUserId = null, rowCounter = 1;
+        let activeTrackers = [], notifications = [], timerInterval = null, trackerInterval = null, notificationCheckInterval = null;
+        
+        // Constants
+        const DEFAULT_OWNER = { id: "owner_1", username: "admin", password: "admin123", role: "owner", vendorId: null, status: "active", customPermissions: null, profile: { fullName: "System Administrator", mobile: "9999999999", purpose: "System Administration", referral: "Self", photo: null } };
+        const ALL_PERMISSIONS = ["view_vendors","add_vendor","edit_vendor","delete_vendor","view_vehicles","add_vehicle","edit_vehicle","delete_vehicle","view_trips","add_trip","edit_trip","delete_trip","view_attendance","mark_attendance","view_dashboard","view_shift_summary","view_daily_summary","view_trip_groups","view_predictive","manage_sites","manage_models","manage_roles","manage_users","view_insights","manage_settings","view_cab_tracker","view_notifications"];
+        
+        // ==================== UTILITY FUNCTIONS ====================
+        function generateId() { return Date.now() + '-' + Math.random().toString(36).substring(2, 10); }
+        
+        function parseDMY(dateStr) {
+            if (!dateStr) return null;
+            const parts = dateStr.split('/');
+            if (parts.length !== 3) return null;
+            const day = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10) - 1;
+            const year = parseInt(parts[2], 10);
+            if (isNaN(day) || isNaN(month) || isNaN(year)) return null;
+            if (day < 1 || day > 31 || month < 0 || month > 11) return null;
+            const date = new Date(year, month, day);
+            if (date.getFullYear() !== year || date.getMonth() !== month || date.getDate() !== day) return null;
+            return date;
+        }
+        
+        function formatDMY(date) {
+            if (!date || isNaN(date.getTime())) return '';
+            const d = date.getDate().toString().padStart(2, '0');
+            const m = (date.getMonth() + 1).toString().padStart(2, '0');
+            const y = date.getFullYear();
+            return `${d}/${m}/${y}`;
+        }
+        
+        function getCurrentDate() { return formatDMY(new Date()); }
+        function getCurrentTime() { const n = new Date(); return `${n.getHours().toString().padStart(2, '0')}:${n.getMinutes().toString().padStart(2, '0')}`; }
+        
+        function showToast(message, isSuccess = true) {
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${isSuccess ? 'success' : 'danger'} toast-notification`;
+            toast.style.cssText = 'position: fixed; bottom: 20px; right: 20px; z-index: 9999; min-width: 250px; animation: slideIn 0.3s ease-out;';
+            toast.innerHTML = `<i class="fas ${isSuccess ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2"></i>${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        function getCurrentUser() { return currentUser; }
+        
+        // Check if user has permission
+        function hasPermission(perm) { 
+            if (!currentUser) return false; 
+            if (currentUser.role === 'owner') return true;
+            if (currentUser.customPermissions && currentUser.customPermissions.length) {
+                return currentUser.customPermissions.includes(perm);
+            }
+            const role = roles.find(r => r.name === currentUser.role); 
+            return role ? role.permissions.includes(perm) : false; 
+        }
+        
+        // ==================== DATA MANAGEMENT ====================
+        function getUsers() { 
+            const users = JSON.parse(localStorage.getItem('ets_users')) || []; 
+            if (!users.some(u => u.username === DEFAULT_OWNER.username)) users.unshift(JSON.parse(JSON.stringify(DEFAULT_OWNER)));
+            return users;
+        }
+        
+        function saveUsers(users) { localStorage.setItem('ets_users', JSON.stringify(users)); }
+        
+        function authenticate(username, password) { 
+            return getUsers().find(u => u.username === username && u.password === password && u.status === 'active');
+        }
+        
+        function getRoles() { 
+            let r = JSON.parse(localStorage.getItem('ets_roles')) || []; 
+            if (r.length === 0) r = getDefaultRoles(); 
+            return r;
+        }
+        
+        function saveRoles(r) { localStorage.setItem('ets_roles', JSON.stringify(r)); }
+        
+        function getDefaultRoles() { 
+            return [
+                { id: "role_owner", name: "owner", permissions: ALL_PERMISSIONS },
+                { id: "role_admin", name: "admin", permissions: ALL_PERMISSIONS },
+                { id: "role_vendor_manager", name: "vendor_manager", permissions: ["view_vendors","add_vendor","edit_vendor","delete_vendor","view_vehicles","add_vehicle","edit_vehicle","delete_vehicle","view_trips","add_trip","edit_trip","delete_trip","view_attendance","mark_attendance","view_dashboard","view_shift_summary","view_daily_summary","view_trip_groups","view_predictive","manage_sites","view_cab_tracker","view_notifications"] },
+                { id: "role_site_incharge", name: "site_incharge", permissions: ["view_vendors","view_vehicles","view_trips","add_trip","view_attendance","mark_attendance","view_dashboard","view_shift_summary","view_daily_summary","view_trip_groups","view_predictive","manage_sites","view_cab_tracker","view_notifications"] },
+                { id: "role_supervisor", name: "supervisor", permissions: ["view_vendors","view_vehicles","view_trips","add_trip","view_attendance","mark_attendance","view_dashboard","view_shift_summary","view_daily_summary","view_trip_groups","view_predictive","view_cab_tracker","view_notifications"] },
+                { id: "role_vendor", name: "vendor", permissions: ["view_vendors","view_vehicles","view_trips","add_trip","view_attendance","mark_attendance","view_dashboard","view_shift_summary","view_daily_summary","view_trip_groups","view_predictive","view_cab_tracker","view_notifications"] }
+            ];
+        }
+        
+        function loadData() {
+            try {
+                vendors = JSON.parse(localStorage.getItem('ets_vendors')) || [];
+                vehicles = JSON.parse(localStorage.getItem('ets_vehicles')) || [];
+                tripEvents = JSON.parse(localStorage.getItem('ets_tripEvents')) || [];
+                attendance = JSON.parse(localStorage.getItem('ets_attendance')) || {};
+                siteList = JSON.parse(localStorage.getItem('ets_sites')) || [];
+                carModels = JSON.parse(localStorage.getItem('ets_carModels')) || ['SUV', 'Sedan', 'Hatchback', 'EV'];
+                loginHistory = JSON.parse(localStorage.getItem('ets_loginHistory')) || [];
+                roles = getRoles();
+                activeTrackers = JSON.parse(localStorage.getItem('ets_activeTrackers')) || [];
+                notifications = JSON.parse(localStorage.getItem('ets_notifications')) || [];
+                
+                if (!siteList.some(s => s.name === 'NKP')) siteList.push({ name: 'NKP', lat: null, lng: null, radius: 100, vendorIds: [] });
+                if (!siteList.some(s => s.name === 'Magnus')) siteList.push({ name: 'Magnus', lat: null, lng: null, radius: 100, vendorIds: [] });
+                siteList.forEach(s => { if (!s.vendorIds) s.vendorIds = []; });
+                
+                updateDropdowns();
+            } catch (e) {
+                console.error('Error loading data:', e);
+                showToast('Error loading data', false);
+            }
+        }
+        
+        function saveData() {
+            try {
+                localStorage.setItem('ets_vendors', JSON.stringify(vendors));
+                localStorage.setItem('ets_vehicles', JSON.stringify(vehicles));
+                localStorage.setItem('ets_tripEvents', JSON.stringify(tripEvents));
+                localStorage.setItem('ets_attendance', JSON.stringify(attendance));
+                localStorage.setItem('ets_sites', JSON.stringify(siteList));
+                localStorage.setItem('ets_carModels', JSON.stringify(carModels));
+                localStorage.setItem('ets_loginHistory', JSON.stringify(loginHistory));
+                localStorage.setItem('ets_activeTrackers', JSON.stringify(activeTrackers));
+                localStorage.setItem('ets_notifications', JSON.stringify(notifications));
+                saveRoles(roles);
+                updateDropdowns();
+            } catch (e) {
+                console.error('Error saving data:', e);
+                showToast('Error saving data', false);
+            }
+        }
+        
+        function updateDropdowns() {
+            if (!currentUser) return;
+            const sites = getAllSites();
+            const siteOpts = '<option value="">Select site</option>' + sites.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+            
+            const commonLocation = document.getElementById('commonLocation');
+            if (commonLocation) commonLocation.innerHTML = siteOpts;
+            
+            const shiftSiteFilter = document.getElementById('shiftSiteFilter');
+            if (shiftSiteFilter) shiftSiteFilter.innerHTML = '<option value="all">All Sites</option>' + siteOpts;
+            
+            const searchSite = document.getElementById('searchSite');
+            if (searchSite) searchSite.innerHTML = '<option value="all">All Sites</option>' + siteOpts;
+            
+            const siteGroupSelect = document.getElementById('siteGroupSelect');
+            if (siteGroupSelect) siteGroupSelect.innerHTML = '<option value="">All Sites</option>' + sites.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+            
+            const filteredVendors = (currentUser.vendorId && currentUser.role !== 'owner' && currentUser.role !== 'admin') ? vendors.filter(v => v.id === currentUser.vendorId) : vendors;
+            const vendorOpts = '<option value="">Select Vendor</option>' + filteredVendors.map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
+            
+            const vehicleVendorSelect = document.getElementById('vehicleVendorSelect');
+            if (vehicleVendorSelect) vehicleVendorSelect.innerHTML = vendorOpts;
+            
+            const editVehicleVendorSelect = document.getElementById('editVehicleVendorSelect');
+            if (editVehicleVendorSelect) editVehicleVendorSelect.innerHTML = vendorOpts;
+            
+            const newUserVendor = document.getElementById('newUserVendor');
+            if (newUserVendor) newUserVendor.innerHTML = '<option value="">Select Vendor</option>' + vendors.map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
+            
+            const modelOpts = '<option value="">Select Model</option>' + carModels.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+            const vehicleModelSelect = document.getElementById('vehicleModelSelect');
+            if (vehicleModelSelect) vehicleModelSelect.innerHTML = modelOpts;
+            
+            const editVehicleModelSelect = document.getElementById('editVehicleModelSelect');
+            if (editVehicleModelSelect) editVehicleModelSelect.innerHTML = modelOpts;
+            
+            const vehicleNumbers = document.getElementById('vehicleNumbers');
+            if (vehicleNumbers) {
+                const filteredVehicles = (!currentUser.vendorId || currentUser.role === 'owner' || currentUser.role === 'admin') ? vehicles : vehicles.filter(v => v.vendorId === currentUser.vendorId);
+                vehicleNumbers.innerHTML = filteredVehicles.map(v => `<option value="${escapeHtml(v.number)}">`).join('');
+            }
+            
+            const locationSuggestions = document.getElementById('locationSuggestions');
+            if (locationSuggestions) {
+                const locations = [...new Set(tripEvents.flatMap(e => e.vehicleTrips.map(t => t.otherLocation)))];
+                locationSuggestions.innerHTML = locations.map(l => `<option value="${escapeHtml(l)}">`).join('');
+            }
+            
+            const predictiveCabSelect = document.getElementById('predictiveCabSelect');
+            if (predictiveCabSelect) {
+                const filteredVehicles = (!currentUser.vendorId || currentUser.role === 'owner' || currentUser.role === 'admin') ? vehicles : vehicles.filter(v => v.vendorId === currentUser.vendorId);
+                predictiveCabSelect.innerHTML = '<option value="">Select a cab</option>' + filteredVehicles.map(v => `<option value="${v.id}">${escapeHtml(v.number)} (${escapeHtml(v.type)})</option>`).join('');
+            }
+            
+            const vendorGroupSelect = document.getElementById('vendorGroupSelect');
+            if (vendorGroupSelect) vendorGroupSelect.innerHTML = '<option value="">All Vendors</option>' + vendors.map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
+            
+            const newUserRole = document.getElementById('newUserRole');
+            if (newUserRole) newUserRole.innerHTML = '<option value="vendor">Vendor</option><option value="vendor_manager">Vendor Manager</option><option value="site_incharge">Site Incharge</option><option value="supervisor">Supervisor</option>';
+            
+            const permissionsSelect = document.getElementById('newUserPermissions');
+            if (permissionsSelect) {
+                permissionsSelect.innerHTML = ALL_PERMISSIONS.map(p => `<option value="${p}">${p.replace(/_/g, ' ')}</option>`).join('');
+            }
+        }
+        
+        function getAllSites() { 
+            const set = new Set(); 
+            tripEvents.forEach(e => set.add(e.commonLocation)); 
+            Object.values(attendance).forEach(dateObj => { 
+                Object.values(dateObj).forEach(att => { if (att.site) set.add(att.site); }); 
+            }); 
+            siteList.forEach(s => set.add(s.name)); 
+            return [...set].sort(); 
+        }
+        
+        // ==================== AUTHENTICATION ====================
+        window.attemptLogin = function() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const user = authenticate(username, password);
+            
+            if (user) {
+                currentUser = user;
+                document.getElementById('loginOverlay').style.display = 'none';
+                
+                if (!currentUser.profile || !currentUser.profile.fullName) {
+                    const profileModal = new bootstrap.Modal(document.getElementById('profileSetupModal'));
+                    profileModal.show();
+                    document.getElementById('saveProfileBtn').onclick = function() {
+                        const fullName = document.getElementById('profileFullName').value.trim();
+                        const mobile = document.getElementById('profileMobile').value.trim();
+                        const purpose = document.getElementById('profilePurpose').value.trim();
+                        const referral = document.getElementById('profileReferral').value.trim();
+                        const photoFile = document.getElementById('profileSetupPhotoInput').files[0];
+                        
+                        if (!fullName) { showToast('Full name is required', false); return; }
+                        if (!mobile) { showToast('Mobile number is required', false); return; }
+                        if (!/^[6-9][0-9]{9}$/.test(mobile)) { showToast('Please enter a valid 10-digit Indian mobile number', false); return; }
+                        if (!purpose) { showToast('Purpose of use is required', false); return; }
+                        
+                        if (photoFile) {
+                            const reader = new FileReader();
+                            reader.onload = function(e) {
+                                currentUser.profile = { fullName, mobile, purpose, referral, photo: e.target.result };
+                                const users = getUsers();
+                                const idx = users.findIndex(u => u.id === currentUser.id);
+                                if (idx !== -1) { users[idx].profile = currentUser.profile; saveUsers(users); }
+                                profileModal.hide();
+                                proceedToApp();
+                            };
+                            reader.readAsDataURL(photoFile);
+                        } else {
+                            currentUser.profile = { fullName, mobile, purpose, referral, photo: null };
+                            const users = getUsers();
+                            const idx = users.findIndex(u => u.id === currentUser.id);
+                            if (idx !== -1) { users[idx].profile = currentUser.profile; saveUsers(users); }
+                            profileModal.hide();
+                            proceedToApp();
+                        }
+                    };
+                } else {
+                    proceedToApp();
+                }
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+                document.getElementById('loginError').innerText = 'Invalid credentials';
+                setTimeout(() => { document.getElementById('loginError').style.display = 'none'; }, 3000);
+            }
+        };
+        
+        function proceedToApp() {
+            loginHistory.push({ username: currentUser.username, timestamp: new Date().toISOString() });
+            localStorage.setItem('ets_loginHistory', JSON.stringify(loginHistory));
+            sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+            showLoading(1000, () => {
+                document.getElementById('appContainer').classList.remove('hidden');
+                loadData();
+                refreshUIForRole();
+                refreshCurrentTab();
+                updateUserHeader();
+                renderLoginHistory();
+                setAutoDateFields();
+                checkFestival();
+                startTimerUpdates();
+                startTrackerUpdates();
+                document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+            });
+        }
+        
+        function showLoading(duration, callback) {
+            const overlay = document.createElement('div');
+            overlay.className = 'loading-overlay';
+            overlay.innerHTML = '<div class="loading-spinner"></div>';
+            document.body.appendChild(overlay);
+            setTimeout(() => { overlay.remove(); callback(); }, duration);
+        }
+        
+        window.logout = function() {
+            sessionStorage.clear();
+            currentUser = null;
+            document.getElementById('appContainer').classList.add('hidden');
+            document.getElementById('loginOverlay').style.display = 'flex';
+            if (timerInterval) clearInterval(timerInterval);
+            if (trackerInterval) clearInterval(trackerInterval);
+            if (notificationCheckInterval) clearInterval(notificationCheckInterval);
+            showToast('Logged out successfully');
+        };
+        
+        function refreshUIForRole() {
+            if (!currentUser) return;
+            const tabs = {
+                'vendorsVehicles': 'view_vendors',
+                'tripEntry': 'view_trips',
+                'dashboardPanel': 'view_dashboard',
+                'tripGroupsPanel': 'view_trip_groups',
+                'dailyPanel': 'view_daily_summary',
+                'attendancePanel': 'view_attendance',
+                'attendanceHistoryPanel': 'view_attendance',
+                'shiftSummaryPanel': 'view_shift_summary',
+                'cabTrackerPanel': 'view_cab_tracker',
+                'notificationsPanel': 'view_notifications',
+                'sitesPanel': 'manage_sites',
+                'predictivePanel': 'view_predictive',
+                'modelsPanel': 'manage_models',
+                'rolesPanel': 'manage_roles',
+                'usersPanel': 'manage_users',
+                'loginHistoryPanel': 'manage_users',
+                'insightsPanel': 'view_insights',
+                'settingsPanel': 'manage_settings'
+            };
+            
+            for (const [tabId, permission] of Object.entries(tabs)) {
+                const tabButton = document.querySelector(`[data-bs-target="#${tabId}"]`);
+                if (tabButton && !hasPermission(permission)) {
+                    tabButton.closest('.nav-item')?.remove();
+                }
+            }
+            
+            const addVendorBtn = document.getElementById('addVendorBtn');
+            if (addVendorBtn) addVendorBtn.style.display = hasPermission('add_vendor') ? '' : 'none';
+            
+            const addVehicleBtn = document.getElementById('addVehicleBtn');
+            if (addVehicleBtn) addVehicleBtn.style.display = hasPermission('add_vehicle') ? '' : 'none';
+        }
+        
+        function updateUserHeader() {
+            const vendorName = currentUser.vendorId ? (vendors.find(v => v.id === currentUser.vendorId)?.name || '') : '';
+            const userInfoDisplay = document.getElementById('userInfoDisplay');
+            if (userInfoDisplay) {
+                userInfoDisplay.innerHTML = `<i class="fas fa-user-circle me-1"></i> ${escapeHtml(currentUser.username)} (${escapeHtml(currentUser.role)}${vendorName ? ' - ' + escapeHtml(vendorName) : ''})`;
+            }
+            renderProfile();
+        }
+        
+        function setAutoDateFields() {
+            document.querySelectorAll('.auto-date').forEach(inp => {
+                if (!inp.value) inp.value = getCurrentDate();
+            });
+        }
+        
+        function checkFestival() {
+            const today = new Date();
+            const dd = today.getDate().toString().padStart(2, '0');
+            const mm = (today.getMonth() + 1).toString().padStart(2, '0');
+            const md = `${dd}/${mm}`;
+            const festivals = { 
+                '01/01': '🎉 Happy New Year!', 
+                '26/01': '🇮🇳 Happy Republic Day!', 
+                '15/08': '🇮🇳 Independence Day!', 
+                '02/10': '🕊️ Gandhi Jayanti!', 
+                '25/12': '🎄 Merry Christmas!' 
+            };
+            const banner = document.getElementById('festivalBanner');
+            if (festivals[md]) {
+                banner.innerText = festivals[md];
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+        
+        // ==================== VENDOR FUNCTIONS ====================
+        function renderVendors() {
+            const container = document.getElementById('vendorListContainer');
+            if (!container) return;
+            
+            const vendorsToShow = (currentUser.vendorId && currentUser.role !== 'owner' && currentUser.role !== 'admin') ? vendors.filter(v => v.id === currentUser.vendorId) : vendors;
+            
+            if (vendorsToShow.length === 0) {
+                container.innerHTML = '<div class="text-muted">No vendors. Click Add to create one.</div>';
+                return;
+            }
+            
+            let html = '<ul class="list-group">';
+            vendorsToShow.forEach(v => {
+                const editDelete = (hasPermission('edit_vendor') || hasPermission('delete_vendor')) ? 
+                    `<i class="fas fa-edit edit-icon" onclick="window.editVendor('${v.id}')"></i><i class="fas fa-trash-alt delete-icon" onclick="window.deleteVendor('${v.id}')"></i>` : '';
+                html += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>${v.logo ? `<img src="${v.logo}" class="vendor-logo">` : '<i class="fas fa-building me-2"></i>'} ${escapeHtml(v.name)}</div>
+                            <div>${editDelete}</div>
+                         </li>`;
+            });
+            html += '</ul>';
+            container.innerHTML = html;
+        }
+        
+        window.deleteVendor = function(id) {
+            if (!hasPermission('delete_vendor')) { showToast('Access denied', false); return; }
+            if (!confirm('Delete this vendor? All associated vehicles will also be deleted.')) return;
+            vendors = vendors.filter(v => v.id !== id);
+            vehicles = vehicles.filter(v => v.vendorId !== id);
+            saveData();
+            renderVendors();
+            renderVehicles();
+            showToast('Vendor deleted successfully');
+        };
+        
+        window.addVendor = function() {
+            if (!hasPermission('add_vendor')) { showToast('Access denied', false); return; }
+            const name = document.getElementById('vendorNameInput').value.trim();
+            if (!name) { showToast('Enter vendor name', false); return; }
+            
+            const file = document.getElementById('vendorLogoInput').files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    vendors.push({ id: generateId(), name, logo: e.target.result });
+                    saveData();
+                    bootstrap.Modal.getInstance(document.getElementById('vendorModal')).hide();
+                    renderVendors();
+                    showToast('Vendor added successfully');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                vendors.push({ id: generateId(), name, logo: null });
+                saveData();
+                bootstrap.Modal.getInstance(document.getElementById('vendorModal')).hide();
+                renderVendors();
+                showToast('Vendor added successfully');
+            }
+            document.getElementById('vendorNameInput').value = '';
+            document.getElementById('vendorLogoInput').value = '';
+        };
+        
+        window.editVendor = function(id) {
+            if (!hasPermission('edit_vendor')) { showToast('Access denied', false); return; }
+            const vendor = vendors.find(v => v.id === id);
+            if (!vendor) return;
+            document.getElementById('editVendorId').value = vendor.id;
+            document.getElementById('editVendorName').value = vendor.name;
+            document.getElementById('editVendorPreview').innerHTML = vendor.logo ? `<img src="${vendor.logo}" style="width:50px; margin-top:10px;">` : '';
+            new bootstrap.Modal(document.getElementById('editVendorModal')).show();
+        };
+        
+        window.updateVendor = function() {
+            if (!hasPermission('edit_vendor')) { showToast('Access denied', false); return; }
+            const id = document.getElementById('editVendorId').value;
+            const vendor = vendors.find(v => v.id === id);
+            if (!vendor) return;
+            
+            const newName = document.getElementById('editVendorName').value.trim();
+            if (newName) vendor.name = newName;
+            
+            const file = document.getElementById('editVendorLogo').files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    vendor.logo = e.target.result;
+                    saveData();
+                    bootstrap.Modal.getInstance(document.getElementById('editVendorModal')).hide();
+                    renderVendors();
+                    showToast('Vendor updated successfully');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                saveData();
+                bootstrap.Modal.getInstance(document.getElementById('editVendorModal')).hide();
+                renderVendors();
+                showToast('Vendor updated successfully');
+            }
+        };
+        
+        // ==================== VEHICLE FUNCTIONS ====================
+        function renderVehicles() {
+            const container = document.getElementById('vehicleListContainer');
+            if (!container) return;
+            
+            const searchTerm = document.getElementById('vehicleSearchInput')?.value.toLowerCase().trim() || '';
+            let filteredVehicles = (currentUser.vendorId && currentUser.role !== 'owner' && currentUser.role !== 'admin') ? vehicles.filter(v => v.vendorId === currentUser.vendorId) : vehicles;
+            const vendorsToShow = (currentUser.vendorId && currentUser.role !== 'owner' && currentUser.role !== 'admin') ? vendors.filter(v => v.id === currentUser.vendorId) : vendors;
+            
+            let html = '';
+            for (const vendor of vendorsToShow) {
+                let vendorVehicles = filteredVehicles.filter(v => v.vendorId === vendor.id);
+                if (searchTerm) vendorVehicles = vendorVehicles.filter(v => v.number.toLowerCase().includes(searchTerm));
+                if (vendorVehicles.length === 0 && searchTerm) continue;
+                
+                html += `<div class="mb-4"><span class="vendor-tag">${escapeHtml(vendor.name)}</span>`;
+                for (const vehicle of vendorVehicles) {
+                    const editDel = (hasPermission('edit_vehicle') || hasPermission('delete_vehicle')) ? 
+                        `<i class="fas fa-edit edit-icon" onclick="window.openEditVehicleModal('${vehicle.id}')"></i><i class="fas fa-trash-alt delete-icon" onclick="window.deleteVehicle('${vehicle.id}')"></i>` : '';
+                    html += `<div class="d-flex justify-content-between bg-white p-3 rounded-4 mb-2 shadow-sm">
+                                <div><span class="badge-vehicle">${escapeHtml(vehicle.number)}</span> <span class="ms-2">${escapeHtml(vehicle.type)} | 📍${escapeHtml(vehicle.homeLocation || '—')} | 👤${escapeHtml(vehicle.driverName || '—')} | 📞${escapeHtml(vehicle.driverMobile || '—')}</span></div>
+                                <div>${editDel}</div>
+                             </div>`;
+                }
+                html += `</div>`;
+            }
+            
+            if (vendorsToShow.length === 0) html = '<div class="text-muted">Add vendor first.</div>';
+            else if (!html || html === '') html = '<div class="text-muted">No vehicles found.</div>';
+            container.innerHTML = html;
+        }
+        
+        window.deleteVehicle = function(id) {
+            if (!hasPermission('delete_vehicle')) { showToast('Access denied', false); return; }
+            if (confirm('Delete this vehicle?')) {
+                vehicles = vehicles.filter(v => v.id !== id);
+                saveData();
+                renderVehicles();
+                showToast('Vehicle deleted successfully');
+            }
+        };
+        
+        window.addVehicle = function() {
+            if (!hasPermission('add_vehicle')) { showToast('Access denied', false); return; }
+            const vendorId = document.getElementById('vehicleVendorSelect').value;
+            if (!vendorId) { showToast('Select vendor', false); return; }
+            if (currentUser.vendorId && currentUser.role !== 'owner' && currentUser.role !== 'admin' && vendorId !== currentUser.vendorId) {
+                showToast('Access denied', false);
+                return;
+            }
+            
+            const number = document.getElementById('vehicleNumberInput').value.trim();
+            if (!number) { showToast('Enter vehicle number', false); return; }
+            if (vehicles.some(v => v.number === number)) { showToast('Duplicate vehicle number', false); return; }
+            
+            const model = document.getElementById('vehicleModelSelect').value;
+            if (!model) { showToast('Select model', false); return; }
+            
+            const homeLocation = document.getElementById('vehicleHomeInput').value;
+            const packageType = document.getElementById('vehiclePackageSelect').value;
+            const driverName = document.getElementById('vehicleDriverName').value.trim();
+            if (!driverName) { showToast('Driver name required', false); return; }
+            
+            const driverMobile = document.getElementById('vehicleDriverMobile').value.trim();
+            if (!driverMobile) { showToast('Driver mobile required', false); return; }
+            if (!/^[6-9][0-9]{9}$/.test(driverMobile)) { showToast('Invalid mobile number', false); return; }
+            
+            vehicles.push({ id: generateId(), vendorId, number, type: model, homeLocation, packageType, driverName, driverMobile });
+            saveData();
+            bootstrap.Modal.getInstance(document.getElementById('vehicleModal')).hide();
+            renderVehicles();
+            showToast('Vehicle added successfully');
+            
+            document.getElementById('vehicleNumberInput').value = '';
+            document.getElementById('vehicleHomeInput').value = '';
+            document.getElementById('vehicleDriverName').value = '';
+            document.getElementById('vehicleDriverMobile').value = '';
+        };
+        
+        window.openEditVehicleModal = function(id) {
+            if (!hasPermission('edit_vehicle')) { showToast('Access denied', false); return; }
+            const vehicle = vehicles.find(v => v.id === id);
+            if (!vehicle) return;
+            
+            document.getElementById('editVehicleId').value = vehicle.id;
+            document.getElementById('editVehicleVendorSelect').value = vehicle.vendorId;
+            document.getElementById('editVehicleNumber').value = vehicle.number;
+            document.getElementById('editVehicleModelSelect').value = vehicle.type;
+            document.getElementById('editVehicleHome').value = vehicle.homeLocation || '';
+            document.getElementById('editVehiclePackage').value = vehicle.packageType;
+            document.getElementById('editVehicleDriverName').value = vehicle.driverName || '';
+            document.getElementById('editVehicleDriverMobile').value = vehicle.driverMobile || '';
+            new bootstrap.Modal(document.getElementById('editVehicleModal')).show();
+        };
+        
+        window.updateVehicle = function() {
+            if (!hasPermission('edit_vehicle')) { showToast('Access denied', false); return; }
+            const id = document.getElementById('editVehicleId').value;
+            const vehicle = vehicles.find(v => v.id === id);
+            if (!vehicle) return;
+            
+            vehicle.vendorId = document.getElementById('editVehicleVendorSelect').value;
+            vehicle.number = document.getElementById('editVehicleNumber').value.trim();
+            vehicle.type = document.getElementById('editVehicleModelSelect').value;
+            vehicle.homeLocation = document.getElementById('editVehicleHome').value;
+            vehicle.packageType = document.getElementById('editVehiclePackage').value;
+            vehicle.driverName = document.getElementById('editVehicleDriverName').value.trim();
+            vehicle.driverMobile = document.getElementById('editVehicleDriverMobile').value.trim();
+            
+            if (!vehicle.number) { showToast('Number required', false); return; }
+            if (!vehicle.driverName) { showToast('Driver name required', false); return; }
+            
+            saveData();
+            bootstrap.Modal.getInstance(document.getElementById('editVehicleModal')).hide();
+            renderVehicles();
+            showToast('Vehicle updated successfully');
+        };
+        
+        if (document.getElementById('vehicleSearchInput')) {
+            let debounceTimer;
+            document.getElementById('vehicleSearchInput').addEventListener('keyup', function() {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => renderVehicles(), 300);
+            });
+        }
+        
+        // ==================== TRIP FUNCTIONS ====================
+        window.addTripRow = function() {
+            const container = document.getElementById('tripRowsContainer');
+            const row = document.createElement('div');
+            row.className = 'trip-batch-row row g-2 align-items-center';
+            row.id = `row${rowCounter}`;
+            row.innerHTML = `
+                <div class="col-md-5"><input type="text" class="form-control" list="vehicleNumbers" placeholder="Cab number" id="veh${rowCounter}" required></div>
+                <div class="col-md-5"><input type="text" class="form-control" list="locationSuggestions" placeholder="Other location" id="loc${rowCounter}" required></div>
+                <div class="col-md-2"><i class="fas fa-trash-alt delete-icon" onclick="window.removeTripRow(this)"></i></div>
+            `;
+            container.appendChild(row);
+            rowCounter++;
+        };
+        
+        window.removeTripRow = function(el) {
+            if (document.querySelectorAll('.trip-batch-row').length > 1) {
+                el.closest('.trip-batch-row').remove();
+            } else {
+                showToast('Keep at least one row', false);
+            }
+        };
+        
+        function isDuplicateTrip(date, direction, time, site, vehicleId, location) {
+            return tripEvents.some(e => 
+                e.shiftDate === date && 
+                e.direction === direction && 
+                e.time === time && 
+                e.commonLocation === site && 
+                e.vehicleTrips.some(t => t.vehicleId === vehicleId && t.otherLocation === location)
+            );
+        }
+        
+        window.saveTripBatch = function(e) {
+            e.preventDefault();
+            if (!hasPermission('add_trip')) { showToast('Access denied', false); return; }
+            
+            const date = document.getElementById('shiftDate').value.trim();
+            const direction = document.getElementById('direction').value;
+            const time = document.getElementById('tripTime').value.trim();
+            const commonLocation = document.getElementById('commonLocation').value;
+            
+            if (!date || !direction || !time || !commonLocation) {
+                showToast('Fill all fields', false);
+                return;
+            }
+            
+            if (!/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(time)) {
+                showToast('Invalid time format (HH:MM)', false);
+                return;
+            }
+            
+            const rows = document.querySelectorAll('.trip-batch-row');
+            const trips = [];
+            let duplicates = 0;
+            
+            for (const row of rows) {
+                const vInp = row.querySelector('input[list="vehicleNumbers"]');
+                const lInp = row.querySelector('input[list="locationSuggestions"]');
+                if (!vInp || !lInp) continue;
+                
+                const vNum = vInp.value.trim();
+                const loc = lInp.value.trim();
+                if (!vNum || !loc) {
+                    showToast('All rows must be filled', false);
+                    return;
+                }
+                
+                const vehicle = vehicles.find(v => v.number === vNum);
+                if (!vehicle) {
+                    showToast(`Vehicle ${vNum} not found`, false);
+                    return;
+                }
+                
+                if (!isDuplicateTrip(date, direction, time, commonLocation, vehicle.id, loc)) {
+                    trips.push({ vehicleId: vehicle.id, otherLocation: loc });
+                } else {
+                    duplicates++;
+                }
+            }
+            
+            if (trips.length) {
+                tripEvents.push({ id: generateId(), shiftDate: date, direction, time, commonLocation, vehicleTrips: trips });
+                saveData();
+                showToast(`${trips.length} trips added. ${duplicates} duplicates skipped.`);
+                updateActiveTrackersFromTrips();
+                resetTripForm();
+            } else {
+                showToast('No new trips added', false);
+            }
+        };
+        
+        function resetTripForm() {
+            document.getElementById('tripBatchForm').reset();
+            document.getElementById('tripRowsContainer').innerHTML = `
+                <div class="trip-batch-row row g-2 align-items-center" id="row0">
+                    <div class="col-md-5"><input type="text" class="form-control" list="vehicleNumbers" placeholder="Cab number" id="veh0" required></div>
+                    <div class="col-md-5"><input type="text" class="form-control" list="locationSuggestions" placeholder="Other location" id="loc0" required></div>
+                    <div class="col-md-2"><i class="fas fa-trash-alt delete-icon" onclick="window.removeTripRow(this)"></i></div>
+                </div>
+            `;
+            rowCounter = 1;
+        }
+        
+        window.parseBatch = function() {
+            if (!hasPermission('add_trip')) { showToast('Access denied', false); return; }
+            
+            const text = document.getElementById('batchText').value;
+            if (!text.trim()) { showToast('Please enter trip data', false); return; }
+            
+            const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            let currentDate = null, currentTime = null, currentDirection = null, currentSite = null;
+            const tripsToAdd = [];
+            const missingCabs = new Set();
+            
+            function normalizeDate(dateStr) {
+                const parts = dateStr.split(/[-/]/);
+                if (parts.length === 3) {
+                    const day = parts[0].padStart(2, '0');
+                    const month = parts[1].padStart(2, '0');
+                    const year = parts[2];
+                    return `${day}/${month}/${year}`;
+                }
+                return dateStr;
+            }
+            
+            for (const line of lines) {
+                if (/^\d{1,2}[-\/]\d{1,2}[-\/]\d{4}$/.test(line)) {
+                    currentDate = normalizeDate(line);
+                    continue;
+                }
+                
+                const timeDirMatch = line.match(/^(\d{1,2}:\d{2})\s+(IN|OUT)$/i);
+                if (timeDirMatch) {
+                    currentTime = timeDirMatch[1];
+                    currentDirection = timeDirMatch[2].toUpperCase() === 'IN' ? 'Login' : 'Logout';
+                    continue;
+                }
+                
+                if (!line.includes('-') && !line.includes(':') && line.length > 0) {
+                    currentSite = line;
+                    continue;
+                }
+                
+                if (line.includes('-')) {
+                    const dashIndex = line.indexOf('-');
+                    const cabNum = line.substring(0, dashIndex).trim();
+                    let location = line.substring(dashIndex + 1).trim();
+                    location = location.replace(/\([^)]*\)/g, '').trim();
+                    if (!location) location = line.substring(dashIndex + 1).trim();
+                    
+                    const vehicle = vehicles.find(v => v.number === cabNum);
+                    if (!vehicle) {
+                        missingCabs.add(cabNum);
+                        continue;
+                    }
+                    
+                    if (!currentDate || !currentTime || !currentDirection || !currentSite) {
+                        showToast(`Missing data for cab ${cabNum}. Ensure format: date, time with IN/OUT, site, then cab-location lines.`, false);
+                        continue;
+                    }
+                    
+                    if (!isDuplicateTrip(currentDate, currentDirection, currentTime, currentSite, vehicle.id, location)) {
+                        tripsToAdd.push({ date: currentDate, direction: currentDirection, time: currentTime, site: currentSite, cabId: vehicle.id, location });
+                    }
+                }
+            }
+            
+            // Show missing cabs warning
+            const warningDiv = document.getElementById('missingCabsWarning');
+            if (missingCabs.size > 0) {
+                warningDiv.classList.remove('hidden');
+                warningDiv.innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i> The following cab numbers were not found in the system and were skipped: ${Array.from(missingCabs).join(', ')}`;
+                setTimeout(() => warningDiv.classList.add('hidden'), 5000);
+            } else {
+                warningDiv.classList.add('hidden');
+            }
+            
+            if (tripsToAdd.length === 0) {
+                showToast('No new trips found (all duplicates or missing cabs).', false);
+                return;
+            }
+            
+            const batchMap = new Map();
+            for (const t of tripsToAdd) {
+                const key = `${t.date}|${t.direction}|${t.time}|${t.site}`;
+                if (!batchMap.has(key)) batchMap.set(key, []);
+                batchMap.get(key).push({ vehicleId: t.cabId, otherLocation: t.location });
+            }
+            
+            for (const [key, vehicleTrips] of batchMap.entries()) {
+                const [date, direction, time, site] = key.split('|');
+                tripEvents.push({ id: generateId(), shiftDate: date, direction, time, commonLocation: site, vehicleTrips });
+            }
+            
+            saveData();
+            showToast(`Added ${tripsToAdd.length} trips. ${missingCabs.size} missing cabs skipped.`);
+            updateActiveTrackersFromTrips();
+            document.getElementById('batchText').value = '';
+        };
+        
+        // ==================== DASHBOARD ====================
+        window.renderDashboard = function() {
+            if (!hasPermission('view_dashboard')) {
+                const container = document.getElementById('dashboardContent');
+                if (container) container.innerHTML = '<p class="text-muted">Access denied</p>';
+                return;
+            }
+            
+            const container = document.getElementById('dashboardContent');
+            if (!container) return;
+            
+            container.innerHTML = '<div class="skeleton" style="height:250px;"></div><div class="skeleton"></div><div class="skeleton"></div>';
+            
+            setTimeout(() => {
+                const from = document.getElementById('filterDateFrom').value.trim();
+                const to = document.getElementById('filterDateTo').value.trim();
+                const cab = document.getElementById('filterCabDashboard').value.trim().toLowerCase();
+                const fromObj = from ? parseDMY(from) : null;
+                const toObj = to ? parseDMY(to) : null;
+                
+                const flatTrips = [];
+                for (const e of tripEvents) {
+                    for (const t of e.vehicleTrips) {
+                        const vehicle = vehicles.find(v => v.id === t.vehicleId);
+                        if (vehicle && (currentUser.role === 'owner' || currentUser.role === 'admin' || vehicle.vendorId === currentUser.vendorId)) {
+                            const dateObj = parseDMY(e.shiftDate);
+                            if (dateObj) {
+                                flatTrips.push({
+                                    eventId: e.id, vehicleId: t.vehicleId, shiftDate: e.shiftDate,
+                                    direction: e.direction, time: e.time, common: e.commonLocation,
+                                    vehicle: vehicle.number, other: t.otherLocation, dateObj
+                                });
+                            }
+                        }
+                    }
+                }
+                
+                let filtered = flatTrips.filter(f => f.dateObj);
+                if (fromObj) filtered = filtered.filter(f => f.dateObj >= fromObj);
+                if (toObj) filtered = filtered.filter(f => f.dateObj <= toObj);
+                if (cab) filtered = filtered.filter(f => f.vehicle.toLowerCase().includes(cab));
+                
+                const chartMap = new Map();
+                for (const f of filtered) {
+                    chartMap.set(f.shiftDate, (chartMap.get(f.shiftDate) || 0) + 1);
+                }
+                
+                const dates = [...chartMap.keys()].sort((a, b) => parseDMY(a) - parseDMY(b));
+                const counts = dates.map(d => chartMap.get(d));
+                
+                let html = `<div class="chart-container"><canvas id="shiftChartCanvas"></canvas></div>
+                           <div class="summary-card mb-4 d-flex justify-content-between flex-wrap">
+                               <span><strong>📊 ${filtered.length} trips</strong></span>
+                               <span><strong>${new Set(filtered.map(f => f.vehicle)).size} vehicles</strong></span>
+                               <span><strong>🗓️ ${chartMap.size} shift dates</strong></span>
+                           </div>`;
+                
+                if (filtered.length) {
+                    html += `<div class="dashboard-trip-list"><table class="table table-sm small"><thead><tr><th>Date</th><th>Dir</th><th>Time</th><th>Common</th><th>Cab</th><th>Other</th><th>Actions</th></tr></thead><tbody>`;
+                    filtered.sort((a, b) => a.shiftDate.localeCompare(b.shiftDate) || a.time.localeCompare(b.time));
+                    for (const t of filtered) {
+                        const editDel = (hasPermission('edit_trip') || hasPermission('delete_trip')) ? 
+                            `<i class="fas fa-edit edit-icon" onclick="window.editTripEvent('${t.eventId}','${t.vehicleId}')"></i><i class="fas fa-trash-alt delete-icon" onclick="window.deleteSingleTrip('${t.eventId}','${t.vehicleId}')"></i>` : '';
+                        html += `<tr><td>${escapeHtml(t.shiftDate)}</td><td>${escapeHtml(t.direction)}</td><td>${escapeHtml(t.time)}</td><td>${escapeHtml(t.common)}</td><td>${escapeHtml(t.vehicle)}</td><td>${escapeHtml(t.other)}</td><td>${editDel}</td></tr>`;
+                    }
+                    html += `</tbody></table></div><button class="btn btn-sm btn-outline-danger mt-3" onclick="window.deleteAllShownTrips()">Delete All Shown Trips</button>`;
+                } else {
+                    html += '<p class="text-muted">No trips found.</p>';
+                }
+                
+                container.innerHTML = html;
+                
+                const canvas = document.getElementById('shiftChartCanvas');
+                if (canvas) {
+                    const ctx = canvas.getContext('2d');
+                    if (shiftChart) shiftChart.destroy();
+                    if (dates.length) {
+                        shiftChart = new Chart(ctx, {
+                            type: 'bar',
+                            data: { labels: dates, datasets: [{ label: 'Trips per shift', data: counts, backgroundColor: 'rgba(37,99,235,0.7)' }] }
+                        });
+                    }
+                }
+            }, 100);
+        };
+        
+        window.clearFilters = function() {
+            document.getElementById('filterDateFrom').value = '';
+            document.getElementById('filterDateTo').value = '';
+            document.getElementById('filterCabDashboard').value = '';
+            window.renderDashboard();
+        };
+        
+        window.exportChart = function() {
+            if (shiftChart) {
+                const url = shiftChart.toBase64Image();
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `chart_${getCurrentDate()}.png`;
+                a.click();
+                showToast('Chart exported successfully');
+            }
+        };
+        
+        window.deleteAllShownTrips = function() {
+            if (!hasPermission('delete_trip')) { showToast('Access denied', false); return; }
+            if (!confirm('Delete all trips currently visible in the dashboard?')) return;
+            
+            const from = document.getElementById('filterDateFrom').value.trim();
+            const to = document.getElementById('filterDateTo').value.trim();
+            const cab = document.getElementById('filterCabDashboard').value.trim().toLowerCase();
+            const fromObj = from ? parseDMY(from) : null;
+            const toObj = to ? parseDMY(to) : null;
+            
+            tripEvents = tripEvents.filter(ev => {
+                const dateObj = parseDMY(ev.shiftDate);
+                let dateMatch = true;
+                if (fromObj && dateObj && dateObj < fromObj) dateMatch = false;
+                if (toObj && dateObj && dateObj > toObj) dateMatch = false;
+                
+                let cabMatch = false;
+                if (cab) {
+                    cabMatch = ev.vehicleTrips.some(t => {
+                        const v = vehicles.find(vv => vv.id === t.vehicleId);
+                        return v && v.number.toLowerCase().includes(cab);
+                    });
+                } else {
+                    cabMatch = true;
+                }
+                
+                return !(dateMatch && cabMatch);
+            });
+            
+            saveData();
+            window.renderDashboard();
+            showToast('All shown trips deleted.');
+        };
+        
+        window.editTripEvent = function(eventId, vehicleId) {
+            if (!hasPermission('edit_trip')) { showToast('Access denied', false); return; }
+            
+            const event = tripEvents.find(e => e.id === eventId);
+            if (!event) return;
+            
+            const tripIdx = event.vehicleTrips.findIndex(t => t.vehicleId === vehicleId);
+            if (tripIdx === -1) return;
+            
+            const oldVehicle = vehicles.find(v => v.id === vehicleId);
+            if (!oldVehicle) return;
+            
+            const newDate = prompt('New shift date (DD/MM/YYYY):', event.shiftDate);
+            if (!newDate || !parseDMY(newDate)) { showToast('Invalid date', false); return; }
+            
+            const newDir = prompt('New direction (Login/Logout):', event.direction);
+            if (!newDir || (newDir !== 'Login' && newDir !== 'Logout')) { showToast('Invalid direction', false); return; }
+            
+            const newTime = prompt('New time (HH:MM):', event.time);
+            if (!newTime || !/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(newTime)) { showToast('Invalid time', false); return; }
+            
+            const newCommon = prompt('New common location:', event.commonLocation);
+            if (!newCommon) return;
+            
+            const newCab = prompt('New cab number (or press Enter to keep):', oldVehicle.number);
+            let newVehicleId = vehicleId;
+            if (newCab && newCab.trim() !== oldVehicle.number) {
+                const nv = vehicles.find(v => v.number.toLowerCase() === newCab.trim().toLowerCase());
+                if (!nv) {
+                    showToast('Cab not found, keeping original', false);
+                } else {
+                    newVehicleId = nv.id;
+                }
+            }
+            
+            const newOther = prompt('New other location:', event.vehicleTrips[tripIdx].otherLocation);
+            if (!newOther) return;
+            
+            event.shiftDate = newDate;
+            event.direction = newDir;
+            event.time = newTime;
+            event.commonLocation = newCommon;
+            event.vehicleTrips[tripIdx].vehicleId = newVehicleId;
+            event.vehicleTrips[tripIdx].otherLocation = newOther;
+            
+            saveData();
+            window.renderDashboard();
+            showToast('Trip updated.');
+        };
+        
+        window.deleteSingleTrip = function(eventId, vehicleId) {
+            if (!hasPermission('delete_trip')) { showToast('Access denied', false); return; }
+            if (!confirm('Delete this specific trip?')) return;
+            
+            const evIdx = tripEvents.findIndex(e => e.id === eventId);
+            if (evIdx === -1) return;
+            
+            const tIdx = tripEvents[evIdx].vehicleTrips.findIndex(t => t.vehicleId === vehicleId);
+            if (tIdx === -1) return;
+            
+            tripEvents[evIdx].vehicleTrips.splice(tIdx, 1);
+            if (tripEvents[evIdx].vehicleTrips.length === 0) tripEvents.splice(evIdx, 1);
+            
+            saveData();
+            window.renderDashboard();
+            showToast('Trip deleted.');
+        };
+        
+        window.performLocationSearch = function() {
+            const location = document.getElementById('searchLocation').value.trim().toLowerCase();
+            const date = document.getElementById('searchDate').value.trim();
+            const direction = document.getElementById('searchDirection').value;
+            const site = document.getElementById('searchSite').value;
+            
+            if (!location || !date) {
+                showToast('Please enter both location and date', false);
+                return;
+            }
+            
+            const results = [];
+            for (const event of tripEvents) {
+                if (event.shiftDate !== date) continue;
+                if (direction !== 'all' && event.direction !== direction) continue;
+                if (site !== 'all' && event.commonLocation !== site) continue;
+                
+                for (const trip of event.vehicleTrips) {
+                    const vehicle = vehicles.find(v => v.id === trip.vehicleId);
+                    if (vehicle && trip.otherLocation.toLowerCase().includes(location) && 
+                        (currentUser.role === 'owner' || currentUser.role === 'admin' || vehicle.vendorId === currentUser.vendorId)) {
+                        results.push({
+                            cab: vehicle.number, location: trip.otherLocation, time: event.time,
+                            date: event.shiftDate, direction: event.direction, site: event.commonLocation
+                        });
+                    }
+                }
+            }
+            
+            const resultDiv = document.getElementById('locationSearchResults');
+            if (!resultDiv) return;
+            
+            if (results.length === 0) {
+                resultDiv.innerHTML = '<p class="text-muted">No trips found.</p>';
+            } else {
+                let html = '<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Cab</th><th>Location</th><th>Shift Time</th><th>Date</th><th>Direction</th><th>Site</th></tr></thead><tbody>';
+                for (const r of results) {
+                    html += `<tr><td><span class="badge-vehicle">${escapeHtml(r.cab)}</span></td><td>${escapeHtml(r.location)}</td><td>${escapeHtml(r.time)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.direction)}</td><td>${escapeHtml(r.site)}</td></tr>`;
+                }
+                html += '</tbody></table></div>';
+                resultDiv.innerHTML = html;
+            }
+        };
+        
+        // ==================== DAILY SUMMARY ====================
+        window.loadDailySummary = function() {
+            if (!hasPermission('view_daily_summary')) {
+                const container = document.getElementById('dailySummaryContent');
+                if (container) container.innerHTML = '<p class="text-muted">Access denied</p>';
+                return;
+            }
+            
+            const date = document.getElementById('dailyDate').value.trim();
+            if (!date) { showToast('Enter date', false); return; }
+            
+            const container = document.getElementById('dailySummaryContent');
+            if (!container) return;
+            
+            container.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
+            
+            setTimeout(() => {
+                const tripMap = new Map();
+                for (const e of tripEvents) {
+                    if (e.shiftDate === date) {
+                        for (const t of e.vehicleTrips) {
+                            tripMap.set(t.vehicleId, (tripMap.get(t.vehicleId) || 0) + 1);
+                        }
+                    }
+                }
+                
+                let html = `<h6>Shift Date: ${escapeHtml(date)}</h6>`;
+                const vendorsToShow = (currentUser.vendorId && currentUser.role !== 'owner' && currentUser.role !== 'admin') ? vendors.filter(v => v.id === currentUser.vendorId) : vendors;
+                
+                for (const vendor of vendorsToShow) {
+                    const vendorVehicles = vehicles.filter(v => v.vendorId === vendor.id);
+                    if (vendorVehicles.length === 0) continue;
+                    
+                    html += `<div class="mb-4"><span class="vendor-tag">${escapeHtml(vendor.name)}</span>
+                            <div class="table-responsive"><table class="table table-sm"><thead>
+                            <tr><th>Cab Number</th><th>Type</th><th>Home</th><th>Package</th><th>Trip Count</th><th>Attendance</th></tr>
+                            </thead><tbody>`;
+                    
+                    for (const vehicle of vendorVehicles) {
+                        const cnt = tripMap.get(vehicle.id) || 0;
+                        const att = (attendance[date] && attendance[date][vehicle.id]) || { present: false, site: '' };
+                        const attBadge = att.present ? `<span class="present-badge">Present (${escapeHtml(att.site)})</span>` : `<span class="absent-badge">Absent</span>`;
+                        const pkg = vehicle.packageType === 'Monthly' ? '<span class="package-badge">Monthly</span>' : '<span class="package-badge">Per Trip</span>';
+                        html += `<tr><td>${escapeHtml(vehicle.number)}</td><td>${escapeHtml(vehicle.type)}</td>
+                                <td>${escapeHtml(vehicle.homeLocation || '—')}</td><td>${pkg}</td>
+                                <td><span class="badge bg-primary rounded-pill">${cnt}</span></td>
+                                <td>${attBadge}</td></tr>`;
+                    }
+                    html += `</tbody></table></div></div>`;
+                }
+                container.innerHTML = html;
+            }, 100);
+        };
+        
+        // ==================== ATTENDANCE ====================
+        window.loadAttendance = function() {
+            const date = document.getElementById('attendanceDate').value.trim();
+            if (!date) { showToast('Enter date', false); return; }
+            
+            const sites = getAllSites();
+            const presentBySite = {};
+            const absentCabs = [];
+            
+            for (const vendor of vendors) {
+                const vendorVehicles = vehicles.filter(v => v.vendorId === vendor.id);
+                for (const vehicle of vendorVehicles) {
+                    const att = (attendance[date] && attendance[date][vehicle.id]) || { present: false, site: '' };
+                    const cabInfo = {
+                        id: vehicle.id, vendorId: vendor.id, vendorName: vendor.name, number: vehicle.number,
+                        type: vehicle.type, home: vehicle.homeLocation || '', package: vehicle.packageType || 'Per Trip',
+                        time: att.time || '', markedAt: att.markedAt || 0
+                    };
+                    
+                    if (att.present) {
+                        const siteName = att.site || '';
+                        if (!presentBySite[siteName]) presentBySite[siteName] = [];
+                        presentBySite[siteName].push(cabInfo);
+                    } else {
+                        absentCabs.push(cabInfo);
+                    }
+                }
+            }
+            
+            for (const site in presentBySite) {
+                presentBySite[site].sort((a, b) => a.markedAt - b.markedAt);
+            }
+            
+            const sortedSites = Object.keys(presentBySite).sort();
+            let html = `<div class="bulk-actions mb-4">`;
+            for (const vendor of vendors) {
+                html += `<div class="bulk-action-row mb-2" id="bulk-${vendor.id}">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input select-all" type="checkbox" id="selectAll-${vendor.id}" data-vendor-id="${vendor.id}">
+                                <label class="form-check-label">Select All (${escapeHtml(vendor.name)})</label>
+                            </div>
+                            <select class="form-select form-select-sm bulk-site-select" id="bulkSite-${vendor.id}" style="width:auto; min-width:120px; display:inline-block; width:150px;">
+                                ${sites.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('')}
+                            </select>
+                            <button class="btn btn-sm btn-primary ms-2" onclick="window.applyBulkAttendance('${vendor.id}','${date}')">Apply</button>
+                         </div>`;
+            }
+            html += `</div>`;
+            
+            if (sortedSites.length === 0) {
+                html += `<p class="text-muted">No cabs marked present for this date.</p>`;
+            } else {
+                for (const site of sortedSites) {
+                    const cabs = presentBySite[site];
+                    html += `<div class="site-attendance-card">
+                                <div class="site-header mb-2"><i class="fas fa-map-marker-alt"></i> ${escapeHtml(site)} <span class="badge bg-primary rounded-pill">${cabs.length} present</span></div>`;
+                    for (const cab of cabs) {
+                        html += `<div class="attendance-row" data-cab="${cab.number.toLowerCase()}" data-type="${cab.type.toLowerCase()}" data-home="${cab.home.toLowerCase()}" data-vendor-id="${cab.vendorId}">
+                                    <div class="cab-info">
+                                        <input type="checkbox" class="attendance-checkbox" data-vehicle-id="${cab.id}" data-date="${date}" checked onchange="window.toggleAttendance(this)">
+                                        <span class="badge-vehicle">${escapeHtml(cab.number)}</span>
+                                        <small>${escapeHtml(cab.vendorName)} | ${escapeHtml(cab.type)} | 📍${escapeHtml(cab.home || '—')} | ${escapeHtml(cab.package)}</small>
+                                    </div>
+                                    <div class="time-site-controls">
+                                        <input type="text" class="form-control time-input" data-vehicle-id="${cab.id}" data-date="${date}" placeholder="HH:MM" value="${cab.time}" style="width:100px;" onchange="window.updateAttendanceTime(this)">
+                                    </div>
+                                </div>`;
+                    }
+                    html += `</div>`;
+                }
+            }
+            
+            if (absentCabs.length > 0) {
+                html += `<div class="absent-section">
+                            <div class="site-header mb-2"><i class="fas fa-user-slash"></i> Not Present <span class="badge bg-danger rounded-pill">${absentCabs.length} absent</span></div>`;
+                for (const cab of absentCabs) {
+                    html += `<div class="attendance-row" data-cab="${cab.number.toLowerCase()}" data-type="${cab.type.toLowerCase()}" data-home="${cab.home.toLowerCase()}" data-vendor-id="${cab.vendorId}">
+                                <div class="cab-info">
+                                    <input type="checkbox" class="attendance-checkbox" data-vehicle-id="${cab.id}" data-date="${date}" onchange="window.toggleAttendance(this)">
+                                    <span class="badge-vehicle">${escapeHtml(cab.number)}</span>
+                                    <small>${escapeHtml(cab.vendorName)} | ${escapeHtml(cab.type)} | 📍${escapeHtml(cab.home || '—')} | ${escapeHtml(cab.package)}</small>
+                                </div>
+                                <div class="time-site-controls">
+                                    <select class="form-select site-select" data-vehicle-id="${cab.id}" data-date="${date}" style="width:120px;" disabled>
+                                        ${sites.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('')}
+                                    </select>
+                                    <input type="text" class="form-control time-input" data-vehicle-id="${cab.id}" data-date="${date}" placeholder="HH:MM" value="" disabled style="width:100px;">
+                                </div>
+                            </div>`;
+                }
+                html += `</div>`;
+            } else {
+                html += `<p class="text-muted mt-3">All cabs are present.</p>`;
+            }
+            
+            const container = document.getElementById('attendanceContent');
+            if (container) container.innerHTML = html;
+            
+            document.querySelectorAll('.select-all').forEach(cb => {
+                cb.addEventListener('change', function(e) {
+                    const vendorId = this.dataset.vendorId;
+                    const vendorRows = document.querySelectorAll(`.attendance-row[data-vendor-id="${vendorId}"]`);
+                    vendorRows.forEach(row => {
+                        const chk = row.querySelector('.attendance-checkbox');
+                        if (chk) chk.checked = e.target.checked;
+                    });
+                });
+            });
+            
+            document.querySelectorAll('.site-select').forEach(sel => {
+                sel.addEventListener('change', function(e) {
+                    const vehicleId = this.dataset.vehicleId;
+                    const date = this.dataset.date;
+                    const site = this.value;
+                    if (attendance[date] && attendance[date][vehicleId]) {
+                        attendance[date][vehicleId].site = site;
+                        saveData();
+                        showToast('Site updated');
+                    }
+                });
+            });
+        };
+        
+        window.toggleAttendance = function(cb) {
+            const vehicleId = cb.dataset.vehicleId;
+            const date = cb.dataset.date;
+            const row = cb.closest('.attendance-row');
+            const sel = row?.querySelector('.site-select');
+            const timeInp = row?.querySelector('.time-input');
+            
+            if (!attendance[date]) attendance[date] = {};
+            if (!attendance[date][vehicleId]) attendance[date][vehicleId] = { present: false, site: '' };
+            
+            attendance[date][vehicleId].present = cb.checked;
+            
+            if (cb.checked) {
+                const site = sel ? sel.value : (attendance[date][vehicleId].site || '');
+                attendance[date][vehicleId].site = site;
+                attendance[date][vehicleId].time = timeInp ? timeInp.value : getCurrentTime();
+                attendance[date][vehicleId].markedAt = Date.now();
+            } else {
+                attendance[date][vehicleId].site = '';
+                attendance[date][vehicleId].time = '';
+            }
+            
+            saveData();
+            window.loadAttendance();
+            showToast('Attendance updated');
+        };
+        
+        window.updateAttendanceTime = function(inp) {
+            const vehicleId = inp.dataset.vehicleId;
+            const date = inp.dataset.date;
+            const time = inp.value.trim();
+            
+            if (attendance[date] && attendance[date][vehicleId]) {
+                attendance[date][vehicleId].time = time;
+                saveData();
+                showToast('Time updated');
+            }
+        };
+        
+        window.filterAttendance = function() {
+            const term = document.getElementById('attendanceSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#attendanceContent .attendance-row');
+            rows.forEach(row => {
+                const cab = row.dataset.cab || '';
+                const type = row.dataset.type || '';
+                const home = row.dataset.home || '';
+                if (cab.includes(term) || type.includes(term) || home.includes(term)) {
+                    row.style.display = 'flex';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        };
+        
+        window.applyBulkAttendance = function(vendorId, date) {
+            const bulkSel = document.getElementById(`bulkSite-${vendorId}`);
+            if (!bulkSel) return;
+            
+            const site = bulkSel.value;
+            const vendorRows = document.querySelectorAll(`.attendance-row[data-vendor-id="${vendorId}"]`);
+            const cbs = Array.from(vendorRows).map(row => row.querySelector('.attendance-checkbox')).filter(cb => cb && cb.checked);
+            
+            if (cbs.length === 0) {
+                showToast('No cabs selected', false);
+                return;
+            }
+            
+            const now = Date.now();
+            for (const cb of cbs) {
+                const vehicleId = cb.dataset.vehicleId;
+                if (!attendance[date]) attendance[date] = {};
+                if (!attendance[date][vehicleId]) attendance[date][vehicleId] = { present: false, site: '' };
+                attendance[date][vehicleId].present = true;
+                attendance[date][vehicleId].site = site;
+                attendance[date][vehicleId].markedAt = now;
+                attendance[date][vehicleId].time = getCurrentTime();
+            }
+            
+            saveData();
+            window.loadAttendance();
+            showToast(`Applied ${site} to ${cbs.length} cabs`);
+        };
+        
+        window.saveAttendance = function() {
+            saveData();
+            showToast('Attendance saved');
+        };
+        
+        window.loadAttendanceHistory = function() {
+            const date = document.getElementById('historyDateFilter').value.trim();
+            if (!date) { showToast('Enter date', false); return; }
+            
+            let present = 0, absent = 0;
+            let html = '';
+            
+            for (const vehicle of vehicles) {
+                const att = (attendance[date] && attendance[date][vehicle.id]) || { present: false, site: '' };
+                const vendor = vendors.find(v => v.id === vehicle.vendorId);
+                if (att.present) present++; else absent++;
+                
+                html += `<tr>
+                            <td>${escapeHtml(date)}</td>
+                            <td>${escapeHtml(att.time || '—')}</td>
+                            <td>${escapeHtml(vehicle.number)}</td>
+                            <td>${vendor ? escapeHtml(vendor.name) : 'Unknown'}</td>
+                            <td>${escapeHtml(att.site || '—')}</td>
+                            <td>${att.present ? '<span class="present-badge">Present</span>' : '<span class="absent-badge">Absent</span>'}</td>
+                            <td><i class="fas fa-edit edit-icon" onclick="window.editAttendanceRecord('${date}','${vehicle.id}')"></i></td>
+                          </tr>`;
+            }
+            
+            const container = document.getElementById('attendanceHistoryContent');
+            if (container) container.innerHTML = html;
+            
+            const presentCount = document.getElementById('presentCount');
+            const absentCount = document.getElementById('absentCount');
+            if (presentCount) presentCount.innerText = present;
+            if (absentCount) absentCount.innerText = absent;
+        };
+        
+        window.editAttendanceRecord = function(date, vehicleId) {
+            const newSite = prompt('Enter site name:');
+            if (newSite) {
+                if (!attendance[date]) attendance[date] = {};
+                if (!attendance[date][vehicleId]) attendance[date][vehicleId] = { present: false, site: '' };
+                attendance[date][vehicleId].present = true;
+                attendance[date][vehicleId].site = newSite;
+                attendance[date][vehicleId].time = getCurrentTime();
+                attendance[date][vehicleId].markedAt = Date.now();
+                saveData();
+                window.loadAttendanceHistory();
+                showToast('Attendance updated');
+            }
+        };
+        
+        // ==================== SHIFT SUMMARY ====================
+        window.loadShiftSummary = function() {
+            if (!hasPermission('view_shift_summary')) {
+                const container = document.getElementById('shiftSummaryContent');
+                if (container) container.innerHTML = '<p class="text-muted">Access denied</p>';
+                return;
+            }
+            
+            const date = document.getElementById('shiftDateFilter').value.trim();
+            const time = document.getElementById('shiftTimeFilter').value.trim();
+            const direction = document.getElementById('shiftDirectionFilter').value;
+            const site = document.getElementById('shiftSiteFilter').value;
+            
+            if (!date || !time) { showToast('Enter date and time', false); return; }
+            
+            let events = tripEvents.filter(e => e.shiftDate === date && e.time === time && (site === 'all' || e.commonLocation === site));
+            if (direction !== 'Both') events = events.filter(e => e.direction === direction);
+            
+            let html = '<div class="shift-summary-list">';
+            for (const e of events) {
+                for (const t of e.vehicleTrips) {
+                    const vehicle = vehicles.find(v => v.id === t.vehicleId);
+                    if (vehicle && (currentUser.role === 'owner' || currentUser.role === 'admin' || vehicle.vendorId === currentUser.vendorId)) {
+                        html += `<div class="shift-summary-box p-3 mb-2 rounded-3 bg-light"><strong>${escapeHtml(vehicle.number)}</strong> | ${escapeHtml(e.direction)} | ${escapeHtml(e.commonLocation)} → ${escapeHtml(t.otherLocation)}</div>`;
+                    }
+                }
+            }
+            html += '</div>';
+            
+            const container = document.getElementById('shiftSummaryContent');
+            if (container) container.innerHTML = html || '<p class="text-muted">No trips found.</p>';
+        };
+        
+        // ==================== TRIP GROUPS ====================
+        window.renderTripGroups = function(attendanceDate, site) {
+            if (!hasPermission('view_trip_groups')) {
+                const container = document.getElementById('tripGroupsContent');
+                if (container) container.innerHTML = '<p class="text-muted">Access denied</p>';
+                return;
+            }
+            
+            const from = document.getElementById('groupDateFrom').value.trim();
+            const to = document.getElementById('groupDateTo').value.trim();
+            const fromObj = from ? parseDMY(from) : null;
+            const toObj = to ? parseDMY(to) : null;
+            const vendorId = document.getElementById('vendorGroupSelect')?.value;
+            
+            const container = document.getElementById('tripGroupsContent');
+            if (!container) return;
+            
+            container.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
+            
+            setTimeout(() => {
+                let cabIds = new Set();
+                if (attendanceDate && site) {
+                    if (attendance[attendanceDate]) {
+                        for (const [vid, att] of Object.entries(attendance[attendanceDate])) {
+                            if (att.present && att.site === site) cabIds.add(vid);
+                        }
+                    }
+                } else {
+                    for (const v of vehicles) cabIds.add(v.id);
+                }
+                
+                if (vendorId) {
+                    const vendorVehicleIds = new Set(vehicles.filter(v => v.vendorId === vendorId).map(v => v.id));
+                    cabIds = new Set([...cabIds].filter(id => vendorVehicleIds.has(id)));
+                }
+                
+                const tripCount = new Map();
+                for (const id of cabIds) tripCount.set(id, 0);
+                
+                for (const e of tripEvents) {
+                    const dateObj = parseDMY(e.shiftDate);
+                    if (dateObj && (!fromObj || dateObj >= fromObj) && (!toObj || dateObj <= toObj)) {
+                        for (const t of e.vehicleTrips) {
+                            if (cabIds.has(t.vehicleId)) {
+                                tripCount.set(t.vehicleId, (tripCount.get(t.vehicleId) || 0) + 1);
+                            }
+                        }
+                    }
+                }
+                
+                const groups = new Map();
+                for (const [vid, cnt] of tripCount.entries()) {
+                    const vehicle = vehicles.find(v => v.id === vid);
+                    if (!vehicle) continue;
+                    const vendor = vendors.find(v => v.id === vehicle.vendorId);
+                    const vendorName = vendor ? vendor.name : 'Unknown';
+                    if (!groups.has(cnt)) groups.set(cnt, []);
+                    groups.get(cnt).push({ id: vid, number: vehicle.number, vendor: vendorName });
+                }
+                
+                const sortedCounts = Array.from(groups.keys()).sort((a, b) => a - b);
+                let html = '';
+                
+                if (sortedCounts.length === 0) {
+                    html = '<p class="text-muted">No trips in selected range for chosen cabs.</p>';
+                } else {
+                    for (const cnt of sortedCounts) {
+                        const cabs = groups.get(cnt);
+                        cabs.sort((a, b) => a.number.localeCompare(b.number));
+                        html += `<div class="trip-group-card mb-3">
+                                    <div class="trip-group-header"><span class="badge bg-info rounded-pill">${cnt} Trip${cnt !== 1 ? 's' : ''}</span> (${cabs.length} cab${cabs.length !== 1 ? 's' : ''})</div>
+                                    <ul class="cab-vertical-list">`;
+                        for (const cab of cabs) {
+                            html += `<li><span class="badge-vehicle" onclick="window.showCabTripDetails('${cab.id}', '${from}', '${to}')" title="Click to see trips">${escapeHtml(cab.number)}</span> <small>(${escapeHtml(cab.vendor)})</small></li>`;
+                        }
+                        html += `</ul></div>`;
+                    }
+                }
+                container.innerHTML = html;
+            }, 100);
+        };
+        
+        window.renderSiteTripGroups = function() {
+            const site = document.getElementById('siteGroupSelect')?.value;
+            const attDate = document.getElementById('siteGroupDate')?.value.trim();
+            window.renderTripGroups(attDate || null, site || null);
+        };
+        
+        window.filterCustomTripGroup = function() {
+            const cnt = document.getElementById('customTripCount')?.value;
+            if (!cnt) { showToast('Enter a trip count', false); return; }
+            window.renderTripGroups();
+            setTimeout(() => {
+                const groups = document.querySelectorAll('.trip-group-card .badge');
+                for (const g of groups) {
+                    if (g.innerText.trim().startsWith(cnt)) {
+                        g.closest('.trip-group-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        break;
+                    }
+                }
+            }, 200);
+        };
+        
+        window.showCabTripDetails = function(vehicleId, from, to) {
+            const vehicle = vehicles.find(v => v.id === vehicleId);
+            if (!vehicle) return;
+            
+            const fromObj = from ? parseDMY(from) : null;
+            const toObj = to ? parseDMY(to) : null;
+            const trips = [];
+            
+            for (const e of tripEvents) {
+                const dateObj = parseDMY(e.shiftDate);
+                if (dateObj && (!fromObj || dateObj >= fromObj) && (!toObj || dateObj <= toObj)) {
+                    for (const t of e.vehicleTrips) {
+                        if (t.vehicleId === vehicleId) {
+                            trips.push({ date: e.shiftDate, time: e.time, direction: e.direction, common: e.commonLocation, location: t.otherLocation });
+                        }
+                    }
+                }
+            }
+            
+            trips.sort((a, b) => b.date.localeCompare(a.date) || a.time.localeCompare(b.time));
+            
+            const title = `Trip details for ${vehicle.number}`;
+            const body = trips.length === 0 ? '<p class="text-muted">No trips in selected date range.</p>' : 
+                '<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Date</th><th>Time</th><th>Direction</th><th>Site</th><th>Location</th></tr></thead><tbody>' + 
+                trips.map(t => `<tr><td>${escapeHtml(t.date)}</td><td>${escapeHtml(t.time)}</td><td>${escapeHtml(t.direction)}</td><td>${escapeHtml(t.common)}</td><td>${escapeHtml(t.location)}</td></tr>`).join('') + 
+                '</tbody></table></div>';
+            
+            const titleEl = document.getElementById('cabTripDetailTitle');
+            const bodyEl = document.getElementById('cabTripDetailBody');
+            if (titleEl) titleEl.innerText = title;
+            if (bodyEl) bodyEl.innerHTML = body;
+            new bootstrap.Modal(document.getElementById('cabTripDetailModal')).show();
+        };
+        
+        // ==================== CAB TRACKER ====================
+        function getTrackerStartOffsetMinutes() {
+            const offset = localStorage.getItem('tracker_offset_minutes');
+            return offset === null ? 30 : parseInt(offset, 10);
+        }
+        
+        function setTrackerStartOffsetMinutes(minutes) {
+            localStorage.setItem('tracker_offset_minutes', minutes);
+        }
+        
+        function updateActiveTrackersFromTrips() {
+            const today = getCurrentDate();
+            const offsetMins = getTrackerStartOffsetMinutes();
+            
+            for (const event of tripEvents) {
+                if (event.direction !== 'Logout') continue;
+                if (event.shiftDate !== today) continue;
+                
+                const [hour, minute] = event.time.split(':').map(Number);
+                const startDate = new Date();
+                startDate.setHours(hour, minute, 0, 0);
+                startDate.setMinutes(startDate.getMinutes() + offsetMins);
+                
+                for (const trip of event.vehicleTrips) {
+                    const cab = vehicles.find(v => v.id === trip.vehicleId);
+                    if (!cab) continue;
+                    
+                    if (!activeTrackers.some(t => t.cabId === cab.id && t.shiftDate === event.shiftDate && t.shiftTime === event.time)) {
+                        activeTrackers.push({
+                            id: generateId(), cabId: cab.id, cabNumber: cab.number,
+                            shiftDate: event.shiftDate, shiftTime: event.time,
+                            location: trip.otherLocation, startTime: startDate.getTime(),
+                            notifiedIntervals: []
+                        });
+                    }
+                }
+            }
+            saveData();
+            renderTracker();
+        }
+        
+        window.stopTracker = function(trackerId) {
+            const idx = activeTrackers.findIndex(t => t.id === trackerId);
+            if (idx !== -1) {
+                activeTrackers.splice(idx, 1);
+                saveData();
+                renderTracker();
+                showToast('Cab stopped', true);
+            }
+        };
+        
+        function renderTracker() {
+            const container = document.getElementById('trackerContent');
+            if (!container) return;
+            
+            if (!hasPermission('view_cab_tracker')) {
+                container.innerHTML = '<div class="alert alert-warning">Access denied</div>';
+                return;
+            }
+            
+            if (activeTrackers.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted py-4">No active cabs to track.</div>';
+                return;
+            }
+            
+            const groups = new Map();
+            for (const t of activeTrackers) {
+                const key = `${t.shiftDate}|${t.shiftTime}|${t.location}`;
+                if (!groups.has(key)) groups.set(key, { shiftDate: t.shiftDate, shiftTime: t.shiftTime, location: t.location, cabs: [] });
+                groups.get(key).cabs.push(t);
+            }
+            
+            let html = '';
+            for (const [_, group] of groups.entries()) {
+                html += `<div class="tracker-shift-group mb-4">
+                            <div class="tracker-shift-header"><i class="fas fa-calendar-alt me-2"></i>Shift ${escapeHtml(group.shiftTime)} Logout – ${escapeHtml(group.location)}</div>`;
+                for (const t of group.cabs) {
+                    const now = Date.now();
+                    let timerDisplay = 'Not started';
+                    let timerClass = 'text-muted';
+                    
+                    if (now >= t.startTime) {
+                        const elapsedSeconds = Math.floor((now - t.startTime) / 1000);
+                        const hours = Math.floor(elapsedSeconds / 3600);
+                        const minutes = Math.floor((elapsedSeconds % 3600) / 60);
+                        const seconds = elapsedSeconds % 60;
+                        timerDisplay = `${hours}h ${minutes}m ${seconds}s`;
+                        
+                        if (elapsedSeconds >= 10800) timerClass = 'timer-green';
+                        else if (elapsedSeconds >= 5400) timerClass = 'timer-yellow';
+                        else timerClass = 'timer-red';
+                    }
+                    
+                    html += `<div class="tracker-item">
+                                <div class="tracker-info">
+                                    <span class="badge-vehicle">${escapeHtml(t.cabNumber)}</span>
+                                    <span>📍 ${escapeHtml(t.location)}</span>
+                                    <span class="tracker-timer ${timerClass}">⏱️ ${timerDisplay}</span>
+                                </div>
+                                <button class="btn btn-sm btn-danger tracker-stop-btn" onclick="window.stopTracker('${t.id}')">Stop</button>
+                            </div>`;
+                }
+                html += `</div>`;
+            }
+            container.innerHTML = html;
+        }
+        
+        window.refreshTracker = function() { renderTracker(); };
+        
+        function checkAndGenerateNotifications() {
+            const now = Date.now();
+            let updated = false;
+            
+            for (const tracker of activeTrackers) {
+                if (now < tracker.startTime) continue;
+                const elapsedMinutes = Math.floor((now - tracker.startTime) / 60000);
+                const intervals = [30, 60, 90, 120, 150, 180];
+                
+                for (const interval of intervals) {
+                    if (elapsedMinutes >= interval && !tracker.notifiedIntervals.includes(interval)) {
+                        notifications.unshift({
+                            id: generateId(), timestamp: new Date().toISOString(),
+                            cabNumber: tracker.cabNumber, shiftTime: tracker.shiftTime,
+                            location: tracker.location, elapsedMinutes: interval,
+                            message: `⏰ Alert: Cab ${tracker.cabNumber} | Shift ${tracker.shiftTime} | Location ${tracker.location} | ${Math.floor(interval/60)}h ${interval%60}m elapsed`
+                        });
+                        tracker.notifiedIntervals.push(interval);
+                        updated = true;
+                        
+                        if (interval === 180) {
+                            setTimeout(() => window.stopTracker(tracker.id), 100);
+                        }
+                    }
+                }
+            }
+            
+            if (updated) {
+                saveData();
+                renderNotifications();
+                renderTracker();
+            }
+        }
+        
+        function renderNotifications() {
+            const container = document.getElementById('notificationsList');
+            if (!container) return;
+            
+            if (!hasPermission('view_notifications')) {
+                container.innerHTML = '<div class="alert alert-warning">Access denied</div>';
+                return;
+            }
+            
+            if (notifications.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted py-4">No notifications yet.</div>';
+                return;
+            }
+            
+            let html = '<div class="list-group">';
+            for (const notif of notifications.slice(0, 50)) {
+                const date = new Date(notif.timestamp);
+                html += `<div class="list-group-item notification-item d-flex justify-content-between align-items-center">
+                            <div><strong>${escapeHtml(notif.message)}</strong><br><small class="notification-time">${date.toLocaleString()}</small></div>
+                            <i class="fas fa-trash-alt delete-notification" style="cursor:pointer; color:#ef4444;" onclick="window.deleteNotification('${notif.id}')"></i>
+                         </div>`;
+            }
+            html += '</div><div class="clear-notifications text-center mt-3"><button class="btn btn-sm btn-outline-danger" onclick="window.clearAllNotifications()">Clear All Notifications</button></div>';
+            container.innerHTML = html;
+        }
+        
+        window.deleteNotification = function(id) {
+            notifications = notifications.filter(n => n.id !== id);
+            saveData();
+            renderNotifications();
+        };
+        
+        window.clearAllNotifications = function() {
+            if (confirm('Delete all notifications?')) {
+                notifications = [];
+                saveData();
+                renderNotifications();
+                showToast('All notifications cleared');
+            }
+        };
+        
+        function startTimerUpdates() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (document.getElementById('cabTrackerPanel')?.classList.contains('active')) {
+                    renderTracker();
+                }
+            }, 1000);
+        }
+        
+        function startTrackerUpdates() {
+            if (trackerInterval) clearInterval(trackerInterval);
+            if (notificationCheckInterval) clearInterval(notificationCheckInterval);
+            trackerInterval = setInterval(() => {
+                if (document.getElementById('cabTrackerPanel')?.classList.contains('active')) {
+                    renderTracker();
+                }
+            }, 1000);
+            notificationCheckInterval = setInterval(() => {
+                checkAndGenerateNotifications();
+                updateActiveTrackersFromTrips();
+            }, 60000);
+            updateActiveTrackersFromTrips();
+        }
+        
+        // ==================== SITES ====================
+        function renderSites() {
+            if (!hasPermission('manage_sites')) {
+                const container = document.getElementById('siteListContainer');
+                if (container) container.innerHTML = '<tr><td colspan="4">Access denied</td></tr>';
+                return;
+            }
+            
+            const container = document.getElementById('siteListContainer');
+            if (!container) return;
+            
+            let html = '';
+            for (const site of siteList) {
+                const vendorNames = site.vendorIds.map(vid => vendors.find(v => v.id === vid)?.name).filter(Boolean).join(', ') || 'None';
+                const geo = site.lat ? '📍 Set' : '❌ Not set';
+                html += `<tr>
+                            <td>${escapeHtml(site.name)}</td>
+                            <td>${escapeHtml(vendorNames)} <button class="btn btn-sm btn-outline-primary ms-2" onclick="window.editSiteVendors('${escapeHtml(site.name)}')"><i class="fas fa-edit"></i> Assign</button></td>
+                            <td>${geo} <button class="btn btn-sm btn-outline-info geofence-btn" onclick="window.setGeofence('${escapeHtml(site.name)}')">Set</button></td>
+                            <td><button class="btn btn-sm btn-outline-primary me-1" onclick="window.editSite('${escapeHtml(site.name)}')"><i class="fas fa-edit"></i> Rename</button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="window.deleteSite('${escapeHtml(site.name)}')"><i class="fas fa-trash"></i> Delete</button></td>
+                          </tr>`;
+            }
+            container.innerHTML = html;
+        }
+        
+        window.setGeofence = function(siteName) {
+            if (!hasPermission('manage_sites')) { showToast('Access denied', false); return; }
+            if (!navigator.geolocation) {
+                showToast('Geolocation not supported', false);
+                return;
+            }
+            
+            navigator.geolocation.getCurrentPosition(pos => {
+                const site = siteList.find(s => s.name === siteName);
+                if (site) {
+                    site.lat = pos.coords.latitude;
+                    site.lng = pos.coords.longitude;
+                    site.radius = 100;
+                    saveData();
+                    renderSites();
+                    showToast(`Geofence set for ${siteName}`);
+                }
+            }, err => {
+                showToast('Location error: ' + err.message, false);
+            });
+        };
+        
+        window.addNewSite = function() {
+            if (!hasPermission('manage_sites')) { showToast('Access denied', false); return; }
+            const name = prompt('Site name:');
+            if (name && !siteList.some(s => s.name === name)) {
+                siteList.push({ name, lat: null, lng: null, radius: 100, vendorIds: [] });
+                saveData();
+                renderSites();
+                updateDropdowns();
+                showToast('Site added successfully');
+            } else if (name) {
+                showToast('Site already exists', false);
+            }
+        };
+        
+        window.deleteSite = function(name) {
+            if (!hasPermission('manage_sites')) { showToast('Access denied', false); return; }
+            if (['NKP', 'Magnus'].includes(name)) {
+                showToast('Cannot delete default sites', false);
+                return;
+            }
+            if (confirm('Delete this site?')) {
+                siteList = siteList.filter(s => s.name !== name);
+                saveData();
+                renderSites();
+                updateDropdowns();
+                showToast('Site deleted');
+            }
+        };
+        
+        window.editSite = function(oldName) {
+            if (!hasPermission('manage_sites')) { showToast('Access denied', false); return; }
+            if (['NKP', 'Magnus'].includes(oldName)) {
+                showToast('Default sites cannot be edited', false);
+                return;
+            }
+            
+            const newName = prompt('Edit site name:', oldName);
+            if (!newName || newName === oldName) return;
+            if (siteList.some(s => s.name === newName)) {
+                showToast('Site already exists', false);
+                return;
+            }
+            
+            for (const e of tripEvents) {
+                if (e.commonLocation === oldName) e.commonLocation = newName;
+            }
+            
+            for (const date in attendance) {
+                for (const vid in attendance[date]) {
+                    if (attendance[date][vid].site === oldName) {
+                        attendance[date][vid].site = newName;
+                    }
+                }
+            }
+            
+            const site = siteList.find(s => s.name === oldName);
+            if (site) site.name = newName;
+            saveData();
+            updateDropdowns();
+            window.renderDashboard();
+            showToast('Site updated');
+        };
+        
+        window.editSiteVendors = function(siteName) {
+            if (!hasPermission('manage_sites')) { showToast('Access denied', false); return; }
+            const site = siteList.find(s => s.name === siteName);
+            if (!site) return;
+            
+            const nameInput = document.getElementById('editSiteName');
+            const displaySpan = document.getElementById('editSiteDisplay');
+            const select = document.getElementById('editSiteVendorsSelect');
+            
+            if (nameInput) nameInput.value = siteName;
+            if (displaySpan) displaySpan.innerText = siteName;
+            if (select) {
+                select.innerHTML = '';
+                for (const vendor of vendors) {
+                    const option = document.createElement('option');
+                    option.value = vendor.id;
+                    option.text = vendor.name;
+                    if (site.vendorIds.includes(vendor.id)) option.selected = true;
+                    select.appendChild(option);
+                }
+            }
+            new bootstrap.Modal(document.getElementById('editSiteVendorsModal')).show();
+        };
+        
+        window.saveSiteVendors = function() {
+            if (!hasPermission('manage_sites')) { showToast('Access denied', false); return; }
+            const siteName = document.getElementById('editSiteName')?.value;
+            const site = siteList.find(s => s.name === siteName);
+            if (!site) return;
+            
+            const select = document.getElementById('editSiteVendorsSelect');
+            if (select) {
+                site.vendorIds = Array.from(select.selectedOptions).map(opt => opt.value);
+                saveData();
+                renderSites();
+                bootstrap.Modal.getInstance(document.getElementById('editSiteVendorsModal')).hide();
+                showToast('Vendors assigned');
+            }
+        };
+        
+        // ==================== PREDICTIVE ====================
+        window.toggleCustomDates = function() {
+            const range = document.getElementById('predictiveRangeSelect')?.value;
+            const start = document.getElementById('predictiveStartDate');
+            const end = document.getElementById('predictiveEndDate');
+            
+            if (start && end) {
+                if (range === 'custom') {
+                    start.disabled = false;
+                    end.disabled = false;
+                } else {
+                    start.disabled = true;
+                    end.disabled = true;
+                }
+            }
+        };
+        
+        window.loadPredictiveChart = function() {
+            if (!hasPermission('view_predictive')) {
+                const statsDiv = document.getElementById('predictiveStats');
+                if (statsDiv) statsDiv.innerHTML = '<p class="text-muted">Access denied</p>';
+                return;
+            }
+            
+            const cabId = document.getElementById('predictiveCabSelect')?.value;
+            if (!cabId) { showToast('Select a cab', false); return; }
+            
+            const vehicle = vehicles.find(v => v.id === cabId);
+            if (!vehicle) return;
+            
+            const range = document.getElementById('predictiveRangeSelect')?.value;
+            let startDate = null, endDate = null;
+            const now = new Date();
+            
+            if (range === 'week') {
+                const start = new Date(now);
+                start.setDate(now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1));
+                const end = new Date(start);
+                end.setDate(start.getDate() + 6);
+                startDate = formatDMY(start);
+                endDate = formatDMY(end);
+            } else if (range === 'month') {
+                const start = new Date(now.getFullYear(), now.getMonth(), 1);
+                const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                startDate = formatDMY(start);
+                endDate = formatDMY(end);
+            } else if (range === '12months') {
+                const start = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+                startDate = formatDMY(start);
+                endDate = formatDMY(now);
+            } else {
+                startDate = document.getElementById('predictiveStartDate')?.value;
+                endDate = document.getElementById('predictiveEndDate')?.value;
+                if (!startDate || !endDate) {
+                    showToast('Select dates', false);
+                    return;
+                }
+            }
+            
+            const startObj = parseDMY(startDate);
+            const endObj = parseDMY(endDate);
+            if (!startObj || !endObj) return;
+            
+            const destCount = {};
+            const detailedTrips = [];
+            
+            for (const e of tripEvents) {
+                const dateObj = parseDMY(e.shiftDate);
+                if (dateObj && dateObj >= startObj && dateObj <= endObj) {
+                    for (const t of e.vehicleTrips) {
+                        if (t.vehicleId === cabId) {
+                            destCount[t.otherLocation] = (destCount[t.otherLocation] || 0) + 1;
+                            detailedTrips.push({ date: e.shiftDate, time: e.time, direction: e.direction, location: t.otherLocation });
+                        }
+                    }
+                }
+            }
+            
+            const labels = Object.keys(destCount);
+            const data = Object.values(destCount);
+            const ctx = document.getElementById('destChart')?.getContext('2d');
+            
+            if (destChart) destChart.destroy();
+            
+            if (ctx && labels.length) {
+                destChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: { labels, datasets: [{ label: `Trips to destinations (${vehicle.number})`, data, backgroundColor: '#f59e0b' }] }
+                });
+                
+                const statsDiv = document.getElementById('predictiveStats');
+                if (statsDiv) statsDiv.innerHTML = `<strong>Total trips:</strong> ${detailedTrips.length}<br><strong>Unique destinations:</strong> ${labels.length}`;
+                
+                const detailsDiv = document.getElementById('predictiveDetailed');
+                if (detailsDiv) {
+                    let details = '<h6>Detailed Trips</h6><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Date</th><th>Shift Time</th><th>Direction</th><th>Location</th></tr></thead><tbody>';
+                    detailedTrips.sort((a, b) => b.date.localeCompare(a.date) || a.time.localeCompare(b.time));
+                    for (const t of detailedTrips) {
+                        details += `<tr><td>${escapeHtml(t.date)}</td><td>${escapeHtml(t.time)}</td><td>${escapeHtml(t.direction)}</td><td>${escapeHtml(t.location)}</td></tr>`;
+                    }
+                    details += '</tbody> </div>';
+                    detailsDiv.innerHTML = details;
+                }
+            } else if (ctx) {
+                const statsDiv = document.getElementById('predictiveStats');
+                if (statsDiv) statsDiv.innerHTML = '<p class="text-muted">No trips for this cab in selected range.</p>';
+                const detailsDiv = document.getElementById('predictiveDetailed');
+                if (detailsDiv) detailsDiv.innerHTML = '';
+            }
+        };
+        
+        // ==================== MODELS ====================
+        function renderModels() {
+            if (!hasPermission('manage_models')) {
+                const container = document.getElementById('modelListContainer');
+                if (container) container.innerHTML = '<tr><td colspan="2">Access denied</td></tr>';
+                return;
+            }
+            
+            const container = document.getElementById('modelListContainer');
+            if (!container) return;
+            
+            let html = '';
+            for (const model of carModels) {
+                html += `<tr>
+                            <td>${escapeHtml(model)}</td>
+                            <td><button class="btn btn-sm btn-outline-danger" onclick="window.deleteModel('${escapeHtml(model)}')">Delete</button></td>
+                          </tr>`;
+            }
+            container.innerHTML = html;
+        }
+        
+        window.showAddModelModal = function() {
+            if (!hasPermission('manage_models')) { showToast('Access denied', false); return; }
+            new bootstrap.Modal(document.getElementById('addModelModal')).show();
+        };
+        
+        window.addModel = function() {
+            if (!hasPermission('manage_models')) { showToast('Access denied', false); return; }
+            const modelName = document.getElementById('modelNameInput')?.value.trim();
+            if (modelName && !carModels.includes(modelName)) {
+                carModels.push(modelName);
+                saveData();
+                renderModels();
+                updateDropdowns();
+                bootstrap.Modal.getInstance(document.getElementById('addModelModal')).hide();
+                document.getElementById('modelNameInput').value = '';
+                showToast('Model added successfully');
+            } else if (modelName) {
+                showToast('Model already exists', false);
+            }
+        };
+        
+        window.deleteModel = function(modelName) {
+            if (!hasPermission('manage_models')) { showToast('Access denied', false); return; }
+            if (confirm('Delete this model? Vehicles using this model will be set to SUV.')) {
+                carModels = carModels.filter(m => m !== modelName);
+                for (const v of vehicles) {
+                    if (v.type === modelName) v.type = 'SUV';
+                }
+                saveData();
+                renderModels();
+                updateDropdowns();
+                showToast('Model deleted');
+            }
+        };
+        
+        // ==================== ROLES ====================
+        function renderRoles() {
+            if (!hasPermission('manage_roles')) {
+                const container = document.getElementById('roleListContainer');
+                if (container) container.innerHTML = '<tr><td colspan="3">Access denied</td></tr>';
+                return;
+            }
+            
+            const container = document.getElementById('roleListContainer');
+            if (!container) return;
+            
+            let html = '';
+            for (const role of roles) {
+                if (role.name === 'owner') continue;
+                const perms = role.permissions.map(p => p.replace(/_/g, ' ')).join(', ');
+                html += `<tr>
+                            <td>${escapeHtml(role.name)}</td>
+                            <td title="${escapeHtml(role.permissions.join(', '))}">${escapeHtml(perms.slice(0, 60))}${perms.length > 60 ? '…' : ''}</td>
+                            <td><button class="btn btn-sm btn-outline-primary" onclick="window.editRole('${role.id}')">Edit</button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="window.deleteRole('${role.id}')">Delete</button></td>
+                          </tr>`;
+            }
+            container.innerHTML = html;
+        }
+        
+        window.showAddRoleModal = function() {
+            if (!hasPermission('manage_roles')) { showToast('Access denied', false); return; }
+            const roleIdInput = document.getElementById('editRoleId');
+            const roleNameInput = document.getElementById('roleName');
+            if (roleIdInput) roleIdInput.value = '';
+            if (roleNameInput) roleNameInput.value = '';
+            
+            const permsDiv = document.getElementById('permissionsChecklist');
+            if (permsDiv) {
+                permsDiv.innerHTML = '<h6>Permissions</h6>';
+                for (const p of ALL_PERMISSIONS) {
+                    permsDiv.innerHTML += `<div class="form-check">
+                        <input class="form-check-input" type="checkbox" value="${p}" id="perm_${p}">
+                        <label class="form-check-label" for="perm_${p}">${p.replace(/_/g, ' ')}</label>
+                    </div>`;
+                }
+            }
+            new bootstrap.Modal(document.getElementById('addRoleModal')).show();
+        };
+        
+        window.editRole = function(roleId) {
+            if (!hasPermission('manage_roles')) { showToast('Access denied', false); return; }
+            const role = roles.find(r => r.id === roleId);
+            if (!role) return;
+            
+            const roleIdInput = document.getElementById('editRoleId');
+            const roleNameInput = document.getElementById('roleName');
+            if (roleIdInput) roleIdInput.value = role.id;
+            if (roleNameInput) roleNameInput.value = role.name;
+            
+            const permsDiv = document.getElementById('permissionsChecklist');
+            if (permsDiv) {
+                permsDiv.innerHTML = '<h6>Permissions</h6>';
+                for (const p of ALL_PERMISSIONS) {
+                    permsDiv.innerHTML += `<div class="form-check">
+                        <input class="form-check-input" type="checkbox" value="${p}" id="perm_${p}" ${role.permissions.includes(p) ? 'checked' : ''}>
+                        <label class="form-check-label" for="perm_${p}">${p.replace(/_/g, ' ')}</label>
+                    </div>`;
+                }
+            }
+            new bootstrap.Modal(document.getElementById('addRoleModal')).show();
+        };
+        
+        window.deleteRole = function(roleId) {
+            if (!hasPermission('manage_roles')) { showToast('Access denied', false); return; }
+            const role = roles.find(r => r.id === roleId);
+            if (!role) return;
+            if (confirm(`Delete role "${role.name}"?`)) {
+                roles = roles.filter(r => r.id !== roleId);
+                saveRoles(roles);
+                renderRoles();
+                showToast('Role deleted');
+            }
+        };
+        
+        window.saveRole = function() {
+            if (!hasPermission('manage_roles')) { showToast('Access denied', false); return; }
+            const id = document.getElementById('editRoleId')?.value;
+            const name = document.getElementById('roleName')?.value.trim();
+            if (!name) { showToast('Role name required', false); return; }
+            
+            const perms = Array.from(document.querySelectorAll('#permissionsChecklist input:checked')).map(cb => cb.value);
+            
+            if (id) {
+                const role = roles.find(r => r.id === id);
+                if (role) {
+                    role.name = name;
+                    role.permissions = perms;
+                }
+            } else {
+                if (roles.some(r => r.name === name)) {
+                    showToast('Role already exists', false);
+                    return;
+                }
+                roles.push({ id: generateId(), name, permissions: perms });
+            }
+            
+            saveRoles(roles);
+            renderRoles();
+            bootstrap.Modal.getInstance(document.getElementById('addRoleModal')).hide();
+            showToast('Role saved');
+        };
+        
+        // ==================== INSIGHTS ====================
+        function renderInsights() {
+            if (!hasPermission('view_insights')) {
+                const container = document.getElementById('insightsContent');
+                if (container) container.innerHTML = '<p class="text-muted">Access denied</p>';
+                return;
+            }
+            
+            const users = getUsers();
+            const totalTrips = tripEvents.reduce((sum, e) => sum + e.vehicleTrips.length, 0);
+            
+            let html = `<div class="row">
+                            <div class="col-md-4"><div class="card text-center p-3"><h3>${users.length}</h3><p>Total Users</p></div></div>
+                            <div class="col-md-4"><div class="card text-center p-3"><h3>${vehicles.length}</h3><p>Vehicles</p></div></div>
+                            <div class="col-md-4"><div class="card text-center p-3"><h3>${totalTrips}</h3><p>Total Trips</p></div></div>
+                        </div>
+                        <h5 class="mt-4">Recent Logins</h5>
+                        <div class="table-responsive"><table class="table"><thead><tr><th>User</th><th>Time</th></tr></thead><tbody>`;
+            
+            for (const log of loginHistory.slice(-10).reverse()) {
+                html += `<tr><td>${escapeHtml(log.username)}</td><td>${new Date(log.timestamp).toLocaleString()}</td></tr>`;
+            }
+            html += `</tbody> </div>`;
+            
+            const container = document.getElementById('insightsContent');
+            if (container) container.innerHTML = html;
+        }
+        
+        // ==================== PROFILE ====================
+        function renderProfile() {
+            const container = document.getElementById('profileDetailsContainer');
+            if (!container) return;
+            
+            const p = currentUser.profile || {};
+            const photoHtml = p.photo ? `<img src="${p.photo}" class="profile-photo mb-3">` : `<img src="https://ui-avatars.com/api/?background=2563eb&color=fff&rounded=true&size=100&name=${encodeURIComponent(currentUser.username)}" class="profile-photo mb-3">`;
+            
+            container.innerHTML = `<div class="text-center">${photoHtml}</div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>Full Name:</strong> ${escapeHtml(p.fullName || '')}<br>
+                        <strong>Mobile:</strong> ${escapeHtml(p.mobile || '')}<br>
+                        <strong>Purpose:</strong> ${escapeHtml(p.purpose || '')}<br>
+                        <strong>Referral:</strong> ${escapeHtml(p.referral || 'Not specified')}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Username:</strong> ${escapeHtml(currentUser.username)}<br>
+                        <strong>Role:</strong> ${escapeHtml(currentUser.role)}<br>
+                        <strong>Assigned Vendor:</strong> ${currentUser.vendorId ? (vendors.find(v => v.id === currentUser.vendorId)?.name || 'Unknown') : 'None'}<br>
+                        <strong>Status:</strong> ${currentUser.status === 'active' ? 'Active' : 'Suspended'}
+                    </div>
+                </div>`;
+        }
+        
+        window.editProfile = function() {
+            const p = currentUser.profile || {};
+            document.getElementById('editProfileFullName').value = p.fullName || '';
+            document.getElementById('editProfileMobile').value = p.mobile || '';
+            document.getElementById('editProfilePurpose').value = p.purpose || '';
+            document.getElementById('editProfileReferral').value = p.referral || '';
+            const photoEl = document.getElementById('editProfilePhoto');
+            if (photoEl) photoEl.src = p.photo || `https://ui-avatars.com/api/?background=2563eb&color=fff&rounded=true&size=100&name=${encodeURIComponent(currentUser.username)}`;
+            new bootstrap.Modal(document.getElementById('editProfileModal')).show();
+        };
+        
+        window.saveProfileEdit = function() {
+            const fullName = document.getElementById('editProfileFullName').value.trim();
+            const mobile = document.getElementById('editProfileMobile').value.trim();
+            const purpose = document.getElementById('editProfilePurpose').value.trim();
+            const referral = document.getElementById('editProfileReferral').value.trim();
+            const photoFile = document.getElementById('editProfilePhotoInput').files[0];
+            
+            if (!fullName) { showToast('Full name required', false); return; }
+            if (!mobile) { showToast('Mobile number required', false); return; }
+            if (!/^[6-9][0-9]{9}$/.test(mobile)) { showToast('Invalid mobile number', false); return; }
+            
+            const updateProfile = (photoData) => {
+                if (!currentUser.profile) currentUser.profile = {};
+                currentUser.profile.fullName = fullName;
+                currentUser.profile.mobile = mobile;
+                currentUser.profile.purpose = purpose;
+                currentUser.profile.referral = referral;
+                if (photoData) currentUser.profile.photo = photoData;
+                
+                const users = getUsers();
+                const idx = users.findIndex(u => u.id === currentUser.id);
+                if (idx !== -1) users[idx].profile = currentUser.profile;
+                saveUsers(users);
+                sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+                renderProfile();
+                updateUserHeader();
+                bootstrap.Modal.getInstance(document.getElementById('editProfileModal')).hide();
+                showToast('Profile updated successfully');
+            };
+            
+            if (photoFile) {
+                const reader = new FileReader();
+                reader.onload = (e) => updateProfile(e.target.result);
+                reader.readAsDataURL(photoFile);
+            } else {
+                updateProfile(null);
+            }
+        };
+        
+        // ==================== SETTINGS ====================
+        function renderSettings() {
+            const container = document.getElementById('settingsContent');
+            if (!container) return;
+            
+            if (!hasPermission('manage_settings')) {
+                container.innerHTML = '<p class="text-muted">Settings are only available for users with manage_settings permission.</p>';
+                return;
+            }
+            
+            const currentOffset = getTrackerStartOffsetMinutes();
+            container.innerHTML = `
+                <h6>Cab Tracker Settings</h6>
+                <div class="mb-3"><label>Start time offset (minutes after shift time):</label>
+                <input type="number" id="trackerOffset" class="form-control" value="${currentOffset}" min="0" max="120"></div>
+                <button class="btn btn-primary" onclick="window.saveTrackerOffset()">Save Offset</button>
+                <hr>
+                <h6>Change Password</h6>
+                <div class="mb-3"><label>New Password</label><input type="password" id="newPasswordField" class="form-control" placeholder="Enter new password"></div>
+                <div class="mb-3"><label>Confirm Password</label><input type="password" id="confirmPasswordField" class="form-control" placeholder="Confirm new password"></div>
+                <button class="btn btn-primary" onclick="window.updatePassword()">Update Password</button>
+                <hr>
+                <h6>Data Management</h6>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-outline-primary" onclick="window.exportBackup()">Backup</button>
+                    <button class="btn btn-outline-success" onclick="window.importBackup()">Restore</button>
+                    <button class="btn btn-outline-info" onclick="window.exportCSV()">Export CSV</button>
+                    <button class="btn btn-outline-secondary" onclick="window.importCSV()">Import CSV</button>
+                </div>
+                <input type="file" id="importFile" accept=".json,.csv" style="display:none" onchange="window.handleFileSelect(event)">
+                <hr>
+                <h6>Reset Data</h6>
+                <div class="reset-buttons d-flex gap-2 flex-wrap">
+                    <button class="btn btn-outline-warning" onclick="window.resetVendorsVehicles()">Reset Vendors/Vehicles</button>
+                    <button class="btn btn-outline-warning" onclick="window.resetTrips()">Reset Trips</button>
+                    <button class="btn btn-outline-warning" onclick="window.resetAttendance()">Reset Attendance</button>
+                    <button class="btn btn-outline-danger" onclick="window.resetAllData()">Reset ALL</button>
+                </div>
+            `;
+        }
+        
+        window.saveTrackerOffset = function() {
+            const offset = parseInt(document.getElementById('trackerOffset')?.value, 10);
+            if (isNaN(offset)) return;
+            setTrackerStartOffsetMinutes(offset);
+            showToast('Tracker offset saved.', true);
+            updateActiveTrackersFromTrips();
+        };
+        
+        window.updatePassword = function() {
+            const newPass = document.getElementById('newPasswordField')?.value;
+            const confirmPass = document.getElementById('confirmPasswordField')?.value;
+            
+            if (!newPass || !confirmPass) { showToast('Please fill both fields', false); return; }
+            if (newPass !== confirmPass) { showToast('Passwords do not match', false); return; }
+            if (newPass.length < 3) { showToast('Password must be at least 3 characters', false); return; }
+            
+            const users = getUsers();
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                users[userIndex].password = newPass;
+                saveUsers(users);
+                currentUser.password = newPass;
+                sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+                showToast('Password updated successfully');
+                document.getElementById('newPasswordField').value = '';
+                document.getElementById('confirmPasswordField').value = '';
+            }
+        };
+        
+        window.exportBackup = function() {
+            const data = { vendors, vehicles, tripEvents, attendance, siteList, carModels, users: getUsers(), loginHistory, roles, activeTrackers, notifications };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `ets_backup_${getCurrentDate()}.json`;
+            a.click();
+            showToast('Backup downloaded');
+        };
+        
+        window.importBackup = function() {
+            const input = document.getElementById('importFile');
+            if (input) {
+                input.accept = '.json';
+                input.click();
+            }
+        };
+        
+        window.exportCSV = function() {
+            let csv = "Date,Time,Direction,Common Location,Cab Number,Other Location\n";
+            for (const e of tripEvents) {
+                for (const t of e.vehicleTrips) {
+                    const v = vehicles.find(vv => vv.id === t.vehicleId);
+                    csv += `${e.shiftDate},${e.time},${e.direction},${e.commonLocation},${v ? v.number : 'Unknown'},${t.otherLocation}\n`;
+                }
+            }
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `trips_${getCurrentDate()}.csv`;
+            a.click();
+            showToast('CSV exported');
+        };
+        
+        window.importCSV = function() {
+            const input = document.getElementById('importFile');
+            if (input) {
+                input.accept = '.csv';
+                input.click();
+            }
+        };
+        
+        window.handleFileSelect = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                if (file.name.endsWith('.json')) {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (data.vendors) vendors = data.vendors;
+                        if (data.vehicles) vehicles = data.vehicles;
+                        if (data.tripEvents) tripEvents = data.tripEvents;
+                        if (data.attendance) attendance = data.attendance;
+                        if (data.siteList) siteList = data.siteList;
+                        if (data.carModels) carModels = data.carModels;
+                        if (data.users) saveUsers(data.users);
+                        if (data.loginHistory) loginHistory = data.loginHistory;
+                        if (data.roles) roles = data.roles;
+                        if (data.activeTrackers) activeTrackers = data.activeTrackers;
+                        if (data.notifications) notifications = data.notifications;
+                        saveData();
+                        refreshCurrentTab();
+                        showToast('Restore successful');
+                    } catch (err) {
+                        showToast('Invalid JSON file', false);
+                    }
+                } else if (file.name.endsWith('.csv')) {
+                    const lines = ev.target.result.split('\n').filter(l => l.trim());
+                    if (lines.length < 2) { showToast('Empty CSV', false); return; }
+                    
+                    const headers = lines[0].split(',').map(h => h.trim());
+                    const dateIdx = headers.indexOf('Date');
+                    const timeIdx = headers.indexOf('Time');
+                    const dirIdx = headers.indexOf('Direction');
+                    const commonIdx = headers.indexOf('Common Location');
+                    const cabIdx = headers.indexOf('Cab Number');
+                    const otherIdx = headers.indexOf('Other Location');
+                    
+                    if (dateIdx === -1 || timeIdx === -1 || dirIdx === -1 || commonIdx === -1 || cabIdx === -1 || otherIdx === -1) {
+                        showToast('Invalid CSV headers', false);
+                        return;
+                    }
+                    
+                    const trips = [];
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = lines[i].split(',').map(c => c.trim());
+                        const date = cols[dateIdx];
+                        const time = cols[timeIdx];
+                        const dir = cols[dirIdx];
+                        const common = cols[commonIdx];
+                        const cabNum = cols[cabIdx];
+                        const other = cols[otherIdx];
+                        
+                        if (!date || !time || !dir || !common || !cabNum || !other) continue;
+                        const vehicle = vehicles.find(v => v.number === cabNum);
+                        if (!vehicle) continue;
+                        
+                        trips.push({ id: generateId(), shiftDate: date, direction: dir, time, commonLocation: common, vehicleTrips: [{ vehicleId: vehicle.id, otherLocation: other }] });
+                    }
+                    
+                    if (trips.length) {
+                        tripEvents.push(...trips);
+                        saveData();
+                        refreshCurrentTab();
+                        showToast(`Imported ${trips.length} trips`);
+                    } else {
+                        showToast('No valid trips found', false);
+                    }
+                }
+                e.target.value = '';
+            };
+            reader.readAsText(file);
+        };
+        
+        window.resetVendorsVehicles = function() {
+            if (!hasPermission('manage_settings')) { showToast('Access denied', false); return; }
+            if (confirm('Reset vendors & vehicles? This will delete all vendors and vehicles.')) {
+                vendors = [];
+                vehicles = [];
+                saveData();
+                refreshCurrentTab();
+                showToast('Vendors and vehicles reset');
+            }
+        };
+        
+        window.resetTrips = function() {
+            if (!hasPermission('manage_settings')) { showToast('Access denied', false); return; }
+            if (confirm('Reset all trips?')) {
+                tripEvents = [];
+                saveData();
+                refreshCurrentTab();
+                showToast('All trips reset');
+            }
+        };
+        
+        window.resetAttendance = function() {
+            if (!hasPermission('manage_settings')) { showToast('Access denied', false); return; }
+            if (confirm('Reset attendance?')) {
+                attendance = {};
+                saveData();
+                refreshCurrentTab();
+                showToast('Attendance reset');
+            }
+        };
+        
+        window.resetAllData = function() {
+            if (!hasPermission('manage_settings')) { showToast('Access denied', false); return; }
+            if (confirm('Delete ALL data? This cannot be undone!')) {
+                localStorage.clear();
+                loadData();
+                saveData();
+                refreshCurrentTab();
+                showToast('All data reset');
+            }
+        };
+        
+        // ==================== USERS ====================
+        function renderUsers() {
+            if (!hasPermission('manage_users')) {
+                const container = document.getElementById('userList');
+                if (container) container.innerHTML = '';
+                return;
+            }
+            
+            const users = getUsers();
+            let html = '';
+            
+            for (const user of users) {
+                const hasProfile = user.profile && user.profile.fullName;
+                const profileStatus = hasProfile ? '<span class="profile-badge-complete">Complete</span>' : '<span class="profile-badge-pending">Pending</span>';
+                const vendorName = user.vendorId ? (vendors.find(v => v.id === user.vendorId)?.name || '-') : '-';
+                const permsCount = user.customPermissions ? user.customPermissions.length : 'Default';
+                
+                html += `<tr>
+                            <td class="username-clickable" onclick="window.showUserProfile('${user.id}')">${escapeHtml(user.username)}</td>
+                            <td>${escapeHtml(user.role)}</td>
+                            <td>${escapeHtml(vendorName)}</td>
+                            <td>${profileStatus}</td>
+                            <td>${permsCount}</td>
+                            <td><button class="btn btn-sm btn-warning me-1" onclick="window.editUserPermissions('${user.id}')">Edit Permissions</button><button class="btn btn-sm btn-danger" onclick="window.deleteUser('${user.id}')">Delete</button></td>
+                         </tr>`;
+            }
+            
+            const container = document.getElementById('userList');
+            if (container) container.innerHTML = html;
+        }
+        
+        window.editUserPermissions = function(userId) {
+            if (!hasPermission('manage_users')) { showToast('Access denied', false); return; }
+            const users = getUsers();
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+            
+            const permsHtml = ALL_PERMISSIONS.map(p => `
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="${p}" id="perm_${p}" ${user.customPermissions && user.customPermissions.includes(p) ? 'checked' : ''}>
+                    <label class="form-check-label" for="perm_${p}">${p.replace(/_/g, ' ')}</label>
+                </div>
+            `).join('');
+            
+            const modalHtml = `
+                <div class="modal fade" id="permsModal" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header"><h5>Edit Permissions for ${escapeHtml(user.username)}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                            <div class="modal-body">
+                                <div class="mb-3"><strong>Current Role:</strong> ${escapeHtml(user.role)}</div>
+                                <div class="permissions-list border p-3 rounded" style="max-height:400px;overflow-y:auto;">${permsHtml}</div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-primary" onclick="window.saveUserPermissions('${userId}')">Save</button>
+                                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            const existingModal = document.getElementById('permsModal');
+            if (existingModal) existingModal.remove();
+            
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            const modal = new bootstrap.Modal(document.getElementById('permsModal'));
+            modal.show();
+        };
+        
+        window.saveUserPermissions = function(userId) {
+            if (!hasPermission('manage_users')) { showToast('Access denied', false); return; }
+            const selectedPerms = Array.from(document.querySelectorAll('#permsModal input:checked')).map(cb => cb.value);
+            const users = getUsers();
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                user.customPermissions = selectedPerms.length ? selectedPerms : null;
+                saveUsers(users);
+                if (currentUser.id === userId) {
+                    currentUser.customPermissions = user.customPermissions;
+                    sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+                }
+                showToast('Permissions updated');
+                bootstrap.Modal.getInstance(document.getElementById('permsModal')).hide();
+                renderUsers();
+            }
+        };
+        
+        window.showCreateUserModal = function() {
+            if (!hasPermission('manage_users')) { showToast('Access denied', false); return; }
+            const usernameInput = document.getElementById('newUsername');
+            const passwordInput = document.getElementById('newUserPassword');
+            if (usernameInput) usernameInput.value = '';
+            if (passwordInput) passwordInput.value = '';
+            new bootstrap.Modal(document.getElementById('createUserModal')).show();
+        };
+        
+        window.createUser = function() {
+            if (!hasPermission('manage_users')) { showToast('Access denied', false); return; }
+            const username = document.getElementById('newUsername')?.value.trim();
+            const password = document.getElementById('newUserPassword')?.value;
+            const role = document.getElementById('newUserRole')?.value;
+            const vendorId = document.getElementById('newUserVendor')?.value || null;
+            const customPermsSelect = document.getElementById('newUserPermissions');
+            const customPermissions = customPermsSelect ? Array.from(customPermsSelect.selectedOptions).map(opt => opt.value) : null;
+            
+            if (!username || !password) { showToast('Username and password required', false); return; }
+            if (password.length < 3) { showToast('Password must be at least 3 characters', false); return; }
+            
+            const users = getUsers();
+            if (users.some(u => u.username === username)) { showToast('Username already exists', false); return; }
+            
+            users.push({ id: generateId(), username, password, role, vendorId, status: 'active', customPermissions: customPermissions && customPermissions.length ? customPermissions : null });
+            saveUsers(users);
+            renderUsers();
+            bootstrap.Modal.getInstance(document.getElementById('createUserModal')).hide();
+            showToast('User created successfully');
+        };
+        
+        window.deleteUser = function(id) {
+            if (!hasPermission('manage_users')) { showToast('Access denied', false); return; }
+            if (currentUser.id === id) { showToast('Cannot delete your own account', false); return; }
+            if (!confirm('Delete this user?')) return;
+            
+            const users = getUsers().filter(u => u.id !== id);
+            saveUsers(users);
+            renderUsers();
+            showToast('User deleted');
+        };
+        
+        window.showUserProfile = function(userId) {
+            if (!hasPermission('manage_users')) { showToast('Access denied', false); return; }
+            selectedUserId = userId;
+            const users = getUsers();
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+            
+            const profile = user.profile || {};
+            const vendorName = user.vendorId ? (vendors.find(v => v.id === user.vendorId)?.name || 'None') : 'None';
+            const completion = [profile.fullName, profile.mobile, profile.purpose].filter(Boolean).length;
+            const percent = Math.round((completion / 3) * 100);
+            const photoHtml = profile.photo ? `<img src="${profile.photo}" class="profile-photo mb-3" style="width:80px;height:80px;">` : '';
+            
+            const html = `<div class="row">
+                            <div class="col-md-6">
+                                <div class="border p-3 rounded mb-2">
+                                    <strong>Account Information</strong><hr>
+                                    <strong>Username:</strong> ${escapeHtml(user.username)}<br>
+                                    <strong>Role:</strong> ${escapeHtml(user.role)}<br>
+                                    <strong>Vendor:</strong> ${escapeHtml(vendorName)}<br>
+                                    <strong>Status:</strong> ${user.status === 'active' ? 'Active' : 'Suspended'}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="border p-3 rounded mb-2">
+                                    <strong>Profile Information</strong><hr>
+                                    ${photoHtml}
+                                    <div class="progress mb-2"><div class="progress-bar bg-success" style="width: ${percent}%">${percent}%</div></div>
+                                    <strong>Full Name:</strong> ${profile.fullName ? escapeHtml(profile.fullName) : '<span class="text-muted">Not set</span>'}<br>
+                                    <strong>Mobile:</strong> ${profile.mobile ? escapeHtml(profile.mobile) : '<span class="text-muted">Not set</span>'}<br>
+                                    <strong>Purpose:</strong> ${profile.purpose ? escapeHtml(profile.purpose) : '<span class="text-muted">Not set</span>'}<br>
+                                    <strong>Referral:</strong> ${profile.referral ? escapeHtml(profile.referral) : '<span class="text-muted">Not set</span>'}
+                                </div>
+                            </div>
+                         </div>`;
+            
+            const modalBody = document.getElementById('userProfileModalBody');
+            if (modalBody) modalBody.innerHTML = html;
+            new bootstrap.Modal(document.getElementById('userProfileModal')).show();
+        };
+        
+        window.resetUserPassword = function() {
+            if (!hasPermission('manage_users')) { showToast('Access denied', false); return; }
+            if (!selectedUserId) return;
+            
+            const newPass = prompt('Enter new password (min 3 characters):');
+            if (newPass && newPass.length >= 3) {
+                const users = getUsers();
+                const user = users.find(u => u.id === selectedUserId);
+                if (user) user.password = newPass;
+                saveUsers(users);
+                showToast('Password reset successfully');
+                bootstrap.Modal.getInstance(document.getElementById('userProfileModal')).hide();
+            } else if (newPass) {
+                showToast('Password must be at least 3 characters', false);
+            }
+        };
+        
+        function renderLoginHistory() {
+            const container = document.getElementById('loginHistoryList');
+            if (!container) return;
+            
+            let html = '<div class="d-flex flex-wrap gap-2">';
+            for (const h of [...loginHistory].reverse()) {
+                html += `<span class="login-history-item"><i class="fas fa-sign-in-alt"></i> ${escapeHtml(h.username)} - ${new Date(h.timestamp).toLocaleString()}</span>`;
+            }
+            html += '</div>';
+            container.innerHTML = html;
+        }
+        
+        // ==================== REFRESH & TOUR ====================
+        function refreshCurrentTab() {
+            if (!currentUser) return;
+            const active = document.querySelector('.nav-link.active');
+            if (!active) return;
+            
+            const targetId = active.getAttribute('data-bs-target');
+            if (!targetId) return;
+            
+            const id = targetId.substring(1);
+            
+            const actions = {
+                'vendorsVehicles': () => { renderVendors(); renderVehicles(); },
+                'dashboardPanel': () => window.renderDashboard(),
+                'tripGroupsPanel': () => window.renderTripGroups(),
+                'dailyPanel': () => window.loadDailySummary(),
+                'attendancePanel': () => window.loadAttendance(),
+                'attendanceHistoryPanel': () => window.loadAttendanceHistory(),
+                'shiftSummaryPanel': () => window.loadShiftSummary(),
+                'cabTrackerPanel': () => renderTracker(),
+                'notificationsPanel': () => renderNotifications(),
+                'sitesPanel': () => renderSites(),
+                'predictivePanel': () => window.loadPredictiveChart(),
+                'modelsPanel': () => renderModels(),
+                'rolesPanel': () => renderRoles(),
+                'profilePanel': () => renderProfile(),
+                'insightsPanel': () => renderInsights(),
+                'settingsPanel': () => renderSettings(),
+                'usersPanel': () => renderUsers(),
+                'loginHistoryPanel': () => renderLoginHistory()
+            };
+            
+            if (actions[id]) actions[id]();
+        }
+        
+        window.universalRefresh = function() {
+            loadData();
+            refreshCurrentTab();
+            showToast('Data refreshed');
+        };
+        
+        window.startTour = function() {
+            introJs().setOptions({
+                steps: [
+                    { element: document.querySelector('[data-bs-target="#vendorsVehicles"]'), intro: "Vendors & Vehicles: Manage vendors and their cabs." },
+                    { element: document.querySelector('[data-bs-target="#tripEntry"]'), intro: "Trips: Log trip batches manually or use auto-parse." },
+                    { element: document.querySelector('[data-bs-target="#dashboardPanel"]'), intro: "Dashboard: View trip analytics with charts and filters." },
+                    { element: document.querySelector('[data-bs-target="#tripGroupsPanel"]'), intro: "Trip Groups: See cabs grouped by trip count." },
+                    { element: document.querySelector('[data-bs-target="#dailyPanel"]'), intro: "Daily Summary: Daily trip count and attendance summary." },
+                    { element: document.querySelector('[data-bs-target="#attendancePanel"]'), intro: "Presence: Mark cab presence for each shift." },
+                    { element: document.querySelector('[data-bs-target="#cabTrackerPanel"]'), intro: "Cab Tracker: Live tracking of cabs with timers." },
+                    { element: document.querySelector('[data-bs-target="#notificationsPanel"]'), intro: "Notifications: 30-minute interval alerts." }
+                ]
+            }).start();
+        };
+        
+        window.toggleDarkMode = function() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        };
+        
+        // ==================== INITIALIZATION ====================
+        if (localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark-mode');
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const storedUser = sessionStorage.getItem('currentUser');
+            if (storedUser) {
+                currentUser = JSON.parse(storedUser);
+                if (getUsers().some(u => u.username === currentUser.username && u.status === 'active')) {
+                    document.getElementById('loginOverlay').style.display = 'none';
+                    proceedToApp();
+                } else {
+                    window.logout();
+                }
+            } else {
+                document.getElementById('loginOverlay').style.display = 'flex';
+            }
+        });
+    </script>
+</body>
+</html>
